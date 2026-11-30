@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="artifact-type" content="dashboard">
+ <meta name="design-style" content="aurora">
+ <title>Arsitektur Metodologi Audit Piutang Usaha — Bab 16 (Arens Ed. 18)</title>
+ <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+ <style>
+ :root {
+ color-scheme: dark;
+
+ /* Page and surfaces: deep oceanic slate steps (Aurora) */
+ --background: #0c1214;
+ --surface-container-low: #111a1e;
+ --surface-container: #152024;
+ --surface-container-high: #1c2a30;
+
+ /* Text */
+ --on-surface: #edf3f5;
+ --on-surface-variant: #94a8b0;
+
+ /* Borders */
+ --outline: #38515c;
+ --outline-variant: #213138;
+
+ /* Accents */
+ --primary: #63c7d6;
+ --on-primary: #081214;
+ --primary-container: #163840;
+ --on-primary-container: #c7f0f7;
+ --secondary: #5d7882;
+ --tertiary: #87d69b;
+ --error: #f27474;
+ --on-error: #1a0606;
+
+ /* Data series */
+ --data-1: #63c7d6;
+ --data-2: #87d69b;
+ --data-3: #e8b954;
+ --data-4: #f08c70;
+ --data-context: #415861;
+
+ /* Semantic architecture node & wire kind tokens */
+ --kind-risk: #63c7d6;
+ --kind-test: #87d69b;
+ --kind-hub: #e8b954;
+ --kind-detail: #7aa2f7;
+ --kind-loop: #f27474;
+
+ --kind-risk-bg: #10262c;
+ --kind-test-bg: #11261b;
+ --kind-hub-bg: #262011;
+ --kind-detail-bg: #131e33;
+ --kind-loop-bg: #2b1416;
+
+ /* Shared semantic tokens */
+ --positive: #87d69b;
+ --warning: #e8b954;
+ --focus: #63c7d6;
+
+ /* Fonts */
+ --font-headline: 'Instrument Sans', sans-serif;
+ --font-body: 'Plus Jakarta Sans', sans-serif;
+ --font-label: 'Geist Mono', monospace;
+
+ /* Type scale (Dashboard) */
+ --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+ --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+ --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+ --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+ --label-size: 0.75rem;
+
+ /* Shape */
+ --rounded: 0.5rem;
+ --rounded-lg: 0.75rem;
+ --rounded-full: 9999px;
+
+ /* Spacing scale */
+ --space-xs: 0.25rem;
+ --space-sm: 0.5rem;
+ --space-md: 1rem;
+ --space-lg: 1.5rem;
+ --space-xl: 2.5rem;
+ --space-2xl: 4rem;
+ --space-3xl: 6rem;
+
+ /* Motion */
+ --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+ --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+ --dur-micro: 120ms;
+ --dur-short: 220ms;
+ --dur-long: 420ms;
+
+ /* Style effects */
+ --hairline: 1px solid var(--outline-variant);
+ --hairline-strong: 1px solid var(--outline);
+ --panel-gradient: linear-gradient(180deg, var(--surface-container) 0%, var(--surface-container-low) 100%);
+ --heading-tracking: -0.025em;
+ --label-tracking: 0.06em;
+ --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+ --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+ --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+ --blue-tint: color-mix(in srgb, var(--kind-detail) 14%, transparent);
+ --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+ --shadow-focus: 0 0 0 2px var(--background), 0 0 0 4px var(--focus);
+ }
+
+ /* Base reset */
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body {
+ overflow-x: clip;
+ margin: 0;
+ padding: 0;
+ background-color: var(--background);
+ color: var(--on-surface);
+ font-family: var(--font-body);
+ font-size: var(--body-size);
+ line-height: 1.5;
+ -webkit-font-smoothing: antialiased;
+ }
+ header { position: static !important; }
+
+ button, input, select, textarea {
+ font-family: inherit;
+ color: inherit;
+ }
+
+ :focus-visible {
+ outline: 2px solid var(--focus);
+ outline-offset: 2px;
+ }
+
+ .page-grid {
+ display: grid;
+ gap: var(--space-lg);
+ padding: var(--space-lg);
+ max-width: 1380px;
+ margin: 0 auto;
+ overflow: hidden;
+ }
+ .page-grid * { min-width: 0; }
+
+ /* Typography helpers */
+ .page-title {
+ font-family: var(--font-headline);
+ font-weight: 600;
+ font-size: var(--display-size);
+ letter-spacing: var(--heading-tracking);
+ line-height: 1.1;
+ margin: 0;
+ color: var(--on-surface);
+ }
+ .page-lede {
+ color: var(--on-surface-variant);
+ font-size: var(--body-size);
+ max-width: 78ch;
+ margin: var(--space-sm) 0 0 0;
+ }
+ .section-heading {
+ font-family: var(--font-headline);
+ font-weight: 600;
+ font-size: var(--headline-size);
+ letter-spacing: var(--heading-tracking);
+ line-height: 1.15;
+ margin: 0;
+ color: var(--on-surface);
+ }
+ .section-sub {
+ color: var(--on-surface-variant);
+ font-size: 0.9rem;
+ margin: var(--space-xs) 0 0 0;
+ max-width: 72ch;
+ }
+ .data-label {
+ font-family: var(--font-label);
+ font-size: var(--label-size);
+ font-weight: 500;
+ letter-spacing: var(--label-tracking);
+ text-transform: uppercase;
+ color: var(--on-surface-variant);
+ }
+ .mono-num {
+ font-family: var(--font-label);
+ font-variant-numeric: tabular-nums;
+ }
+
+ /* Panels & KPI Strip */
+ .panel {
+ background: var(--panel-gradient);
+ border: var(--hairline);
+ border-radius: var(--rounded-lg);
+ padding: var(--space-lg);
+ }
+ .well {
+ background: var(--background);
+ border: var(--hairline);
+ border-radius: var(--rounded);
+ padding: var(--space-md);
+ }
+
+ .kpi-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+ gap: var(--space-md);
+ }
+ .kpi-card {
+ background: var(--panel-gradient);
+ border: var(--hairline);
+ border-radius: var(--rounded-lg);
+ padding: var(--space-md) var(--space-lg);
+ display: flex;
+ flex-direction: column;
+ gap: var(--space-xs);
+ }
+ .kpi-value {
+ font-family: var(--font-headline);
+ font-weight: 600;
+ font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+ font-variant-numeric: tabular-nums;
+ letter-spacing: var(--heading-tracking);
+ color: var(--on-surface);
+ line-height: 1.15;
+ }
+ .kpi-delta {
+ font-family: var(--font-label);
+ font-size: var(--label-size);
+ color: var(--tertiary);
+ }
+ .kpi-delta.is-warn { color: var(--warning); }
+ .kpi-delta.is-cyan { color: var(--primary); }
+
+ /* Controls & Buttons */
+ .btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: var(--space-xs);
+ min-height: 40px;
+ padding: var(--space-xs) var(--space-md);
+ border-radius: var(--rounded);
+ border: var(--hairline-strong);
+ background: var(--surface-container-low);
+ color: var(--on-surface);
+ font-family: var(--font-body);
+ font-size: 0.875rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+ }
+ .btn:hover:not(:disabled) {
+ background: var(--surface-container-high);
+ border-color: var(--primary);
+ }
+ .btn:active:not(:disabled) { transform: translateY(1px); }
+ .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+ .btn.btn-primary {
+ background: var(--primary);
+ color: var(--on-primary);
+ border-color: var(--primary);
+ }
+ .btn.btn-primary:hover:not(:disabled) {
+ background: color-mix(in srgb, var(--primary) 85%, var(--on-surface));
+ }
+ .btn.is-active {
+ background: var(--primary-container);
+ color: var(--on-primary-container);
+ border-color: var(--primary);
+ }
+
+ .control-field {
+ display: flex;
+ flex-direction: column;
+ gap: var(--space-xs);
+ }
+ .control-field label {
+ font-family: var(--font-label);
+ font-size: var(--label-size);
+ text-transform: uppercase;
+ letter-spacing: var(--label-tracking);
+ color: var(--on-surface-variant);
+ }
+ .control-select, .control-input {
+ min-height: 40px;
+ background: var(--background);
+ border: var(--hairline-strong);
+ border-radius: var(--rounded);
+ color: var(--on-surface);
+ padding: var(--space-xs) var(--space-md);
+ font-size: 0.875rem;
+ }
+ .control-select { padding-right: var(--space-xl); }
+ .control-select:focus, .control-input:focus {
+ border-color: var(--primary);
+ }
+
+ /* Architecture Workspace */
+ .arch-toolbar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: end;
+ justify-content: space-between;
+ gap: var(--space-md);
+ margin-top: var(--space-md);
+ margin-bottom: var(--space-md);
+ }
+ .filter-group {
+ display: flex;
+ flex-wrap: wrap;
+ gap: var(--space-sm);
+ }
+ .trace-controls {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: end;
+ gap: var(--space-sm);
+ }
+
+ .legend-strip {
+ display: flex;
+ flex-wrap: wrap;
+ gap: var(--space-md) var(--space-xl);
+ padding: var(--space-sm) var(--space-md);
+ background: var(--background);
+ border: var(--hairline);
+ border-radius: var(--rounded);
+ margin-bottom: var(--space-md);
+ align-items: center;
+ }
+ .legend-block {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: var(--space-sm) var(--space-md);
+ }
+ .legend-item {
+ display: inline-flex;
+ align-items: center;
+ gap: 0.4rem;
+ font-family: var(--font-label);
+ font-size: 0.72rem;
+ color: var(--on-surface-variant);
+ }
+ .legend-swatch {
+ width: 10px;
+ height: 10px;
+ border-radius: 2px;
+ display: inline-block;
+ flex-shrink: 0;
+ }
+ .legend-line {
+ width: 20px;
+ height: 2px;
+ display: inline-block;
+ flex-shrink: 0;
+ }
+ .legend-line.is-dashed {
+ background: none !important;
+ border-top: 2px dashed var(--kind-loop);
+ height: 0;
+ }
+
+ /* Asymmetric Architecture + Inspector Grid */
+ .arch-workspace {
+ display: grid;
+ grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+ gap: var(--space-lg);
+ align-items: start;
+ }
+
+ .diagram-viewport {
+ background: var(--background);
+ border: var(--hairline);
+ border-radius: var(--rounded-lg);
+ overflow: auto;
+ padding: var(--space-sm);
+ position: relative;
+ }
+ .diagram-svg {
+ display: block;
+ width: 100%;
+ min-width: 920px;
+ height: auto;
+ user-select: none;
+ }
+ .diagram-svg.is-zoomed {
+ min-width: 1240px;
+ }
+
+ /* SVG Interactive Elements */
+ .arch-group-rect {
+ fill: var(--surface-container-low);
+ fill-opacity: 0.45;
+ stroke: var(--outline);
+ stroke-width: 1;
+ stroke-dasharray: 4 3;
+ rx: 8;
+ }
+ .arch-group-pill {
+ fill: var(--surface-container-high);
+ stroke: var(--outline);
+ stroke-width: 1;
+ rx: 4;
+ }
+ .arch-group-label {
+ font-family: var(--font-label);
+ font-size: 10px;
+ font-weight: 600;
+ fill: var(--on-surface);
+ letter-spacing: 0.05em;
+ }
+
+ .arch-node {
+ cursor: pointer;
+ transition: opacity var(--dur-short) var(--ease-out);
+ }
+ .arch-node-box {
+ stroke-width: 1.5;
+ rx: 6;
+ transition: stroke-width var(--dur-micro) var(--ease-out), filter var(--dur-micro) var(--ease-out);
+ }
+ .arch-node:hover .arch-node-box,
+ .arch-node:focus-visible .arch-node-box {
+ stroke-width: 2.25;
+ filter: brightness(1.12);
+ }
+ .arch-node.is-selected .arch-node-box {
+ stroke-width: 2.75;
+ }
+ .arch-node.is-traced .arch-node-box {
+ stroke-width: 3;
+ filter: brightness(1.22);
+ }
+ .arch-node.is-dimmed {
+ opacity: 0.22;
+ }
+ .arch-node-id {
+ font-family: var(--font-label);
+ font-size: 9.5px;
+ font-weight: 600;
+ }
+ .arch-node-title {
+ font-family: var(--font-headline);
+ font-size: 12.5px;
+ font-weight: 600;
+ fill: var(--on-surface);
+ }
+ .arch-node-sub {
+ font-family: var(--font-label);
+ font-size: 9.5px;
+ fill: var(--on-surface-variant);
+ }
+ .arch-node-line {
+ font-family: var(--font-body);
+ font-size: 10.5px;
+ fill: var(--on-surface);
+ fill-opacity: 0.88;
+ }
+
+ .arch-wire-group {
+ cursor: pointer;
+ transition: opacity var(--dur-short) var(--ease-out);
+ }
+ .arch-wire-group.is-dimmed {
+ opacity: 0.14;
+ }
+ .arch-wire-hit {
+ fill: none;
+ stroke: transparent;
+ stroke-width: 14;
+ }
+ .arch-wire-path {
+ fill: none;
+ stroke-width: 1.75;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+ transition: stroke-width var(--dur-micro) var(--ease-out);
+ }
+ .arch-wire-group:hover .arch-wire-path,
+ .arch-wire-group.is-selected .arch-wire-path,
+ .arch-wire-group.is-traced .arch-wire-path {
+ stroke-width: 3.2;
+ }
+ .arch-wire-group.is-traced .arch-wire-path {
+ stroke-dasharray: 8 5;
+ animation: wireFlow 0.9s linear infinite;
+ }
+ @keyframes wireFlow {
+ from { stroke-dashoffset: 26; }
+ to { stroke-dashoffset: 0; }
+ }
+ .arch-wire-label-bg {
+ fill: var(--background);
+ fill-opacity: 0.92;
+ stroke: var(--outline-variant);
+ stroke-width: 0.75;
+ rx: 3;
+ }
+ .arch-wire-label {
+ font-family: var(--font-label);
+ font-size: 9px;
+ fill: var(--on-surface-variant);
+ text-anchor: middle;
+ }
+ .arch-wire-group.is-selected .arch-wire-label,
+ .arch-wire-group.is-traced .arch-wire-label {
+ fill: var(--on-surface);
+ font-weight: 600;
+ }
+
+ /* Inspector & Log Stack */
+ .inspector-stack {
+ display: flex;
+ flex-direction: column;
+ gap: var(--space-md);
+ }
+ .inspector-card {
+ background: var(--background);
+ border: var(--hairline);
+ border-radius: var(--rounded-lg);
+ padding: var(--space-md);
+ display: flex;
+ flex-direction: column;
+ gap: var(--space-sm);
+ }
+ .kind-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 2px var(--space-sm);
+ border-radius: var(--rounded);
+ font-family: var(--font-label);
+ font-size: 0.72rem;
+ font-weight: 600;
+ width: fit-content;
+ }
+ .inspector-title {
+ font-family: var(--font-headline);
+ font-weight: 600;
+ font-size: var(--subhead-size);
+ margin: 0;
+ color: var(--on-surface);
+ }
+ .inspector-list {
+ margin: 0;
+ padding-left: 1.1rem;
+ color: var(--on-surface-variant);
+ font-size: 0.875rem;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ }
+ .inspector-chips {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ }
+ .chip-btn {
+ background: var(--surface-container);
+ border: var(--hairline);
+ border-radius: var(--rounded);
+ padding: 3px 8px;
+ font-family: var(--font-label);
+ font-size: 0.72rem;
+ color: var(--primary);
+ cursor: pointer;
+ }
+ .chip-btn:hover {
+ background: var(--surface-container-high);
+ border-color: var(--primary);
+ }
+
+ /* Live Trace Log */
+ .log-list {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ max-height: 240px;
+ overflow-y: auto;
+ padding-right: 4px;
+ }
+ .log-entry {
+ background: var(--surface-container-low);
+ border: var(--hairline);
+ border-left: 3px solid var(--primary);
+ border-radius: var(--rounded);
+ padding: 6px 10px;
+ font-size: 0.8rem;
+ cursor: pointer;
+ transition: background-color var(--dur-micro) var(--ease-out);
+ }
+ .log-entry:hover { background: var(--surface-container-high); }
+ .log-entry.is-current {
+ background: var(--surface-container-high);
+ border-color: var(--primary);
+ }
+ .log-entry.is-loop { border-left-color: var(--error); }
+ .log-meta {
+ font-family: var(--font-label);
+ font-size: 0.7rem;
+ color: var(--on-surface-variant);
+ display: flex;
+ justify-content: space-between;
+ gap: var(--space-sm);
+ }
+ .log-msg {
+ color: var(--on-surface);
+ margin-top: 2px;
+ line-height: 1.35;
+ }
+
+ /* Matrix & Dual-Column Panels */
+ .split-two {
+ display: grid;
+ grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+ gap: var(--space-lg);
+ align-items: start;
+ }
+ .split-even {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+ gap: var(--space-lg);
+ align-items: start;
+ }
+
+ /* Objective Buttons & Figure 16-2 Table */
+ .obj-pills {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-top: var(--space-md);
+ margin-bottom: var(--space-md);
+ }
+ .table-wrap {
+ overflow-x: auto;
+ border: var(--hairline);
+ border-radius: var(--rounded);
+ background: var(--background);
+ }
+ table.data-table {
+ width: 100%;
+ border-collapse: collapse;
+ font-size: 0.84rem;
+ }
+ table.data-table th,
+ table.data-table td {
+ padding: 8px 10px;
+ border-bottom: var(--hairline);
+ text-align: left;
+ vertical-align: top;
+ }
+ table.data-table thead th {
+ font-family: var(--font-label);
+ font-size: 0.72rem;
+ text-transform: uppercase;
+ letter-spacing: 0.05em;
+ color: var(--on-surface-variant);
+ background: var(--surface-container-low);
+ position: sticky;
+ top: 0;
+ z-index: 1;
+ }
+ table.data-table th.num,
+ table.data-table td.num {
+ text-align: right;
+ font-family: var(--font-label);
+ font-variant-numeric: tabular-nums;
+ }
+ table.data-table tbody tr {
+ transition: background-color var(--dur-micro) var(--ease-out);
+ }
+ table.data-table tbody tr:hover {
+ background: var(--surface-container-low);
+ }
+ table.data-table tbody tr.is-highlighted {
+ background: var(--cyan-tint);
+ }
+ table.data-table tbody tr.is-flagged td:first-child {
+ border-left: 3px solid var(--warning);
+ }
+
+ .matrix-cell-btn {
+ width: 100%;
+ min-height: 32px;
+ border-radius: 4px;
+ border: 1px solid transparent;
+ background: transparent;
+ color: var(--on-surface-variant);
+ font-family: var(--font-label);
+ font-size: 0.75rem;
+ cursor: pointer;
+ }
+ .matrix-cell-btn.has-x {
+ background: var(--cyan-tint);
+ color: var(--primary);
+ font-weight: 700;
+ border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+ }
+ .matrix-cell-btn.is-col-active {
+ background: var(--primary);
+ color: var(--on-primary);
+ }
+ th.is-col-active {
+ color: var(--primary) !important;
+ background: var(--primary-container) !important;
+ }
+
+ .status-chip {
+ display: inline-block;
+ background: var(--sage-tint);
+ color: var(--tertiary);
+ border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+ border-radius: var(--rounded);
+ padding: 2px var(--space-sm);
+ font-family: var(--font-label);
+ font-size: var(--label-size);
+ }
+ .status-chip.is-warn {
+ background: var(--amber-tint);
+ color: var(--warning);
+ border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+ }
+ .status-chip.is-err {
+ background: var(--error-tint);
+ color: var(--error);
+ border-color: color-mix(in srgb, var(--error) 35%, transparent);
+ }
+ .status-chip.is-cyan {
+ background: var(--cyan-tint);
+ color: var(--primary);
+ border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+ }
+
+ /* Chart Container */
+ .chart-box {
+ position: relative;
+ min-height: 310px;
+ height: 320px;
+ width: 100%;
+ background: var(--background);
+ border: var(--hairline);
+ border-radius: var(--rounded);
+ padding: var(--space-md);
+ }
+
+ /* Confirmation Simulator */
+ .sim-controls-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+ gap: var(--space-md);
+ margin-bottom: var(--space-md);
+ }
+ .decision-box {
+ background: var(--background);
+ border: var(--hairline);
+ border-left: 4px solid var(--primary);
+ border-radius: var(--rounded);
+ padding: var(--space-md);
+ display: flex;
+ flex-direction: column;
+ gap: var(--space-sm);
+ }
+ .decision-box.is-alert { border-left-color: var(--error); }
+ .decision-box.is-warn { border-left-color: var(--warning); }
+ .decision-box.is-ok { border-left-color: var(--tertiary); }
+
+ /* Procedure Table Filter Bar */
+ .proc-toolbar {
+ display: flex;
+ flex-wrap: wrap;
+ gap: var(--space-md);
+ align-items: end;
+ margin-bottom: var(--space-md);
+ }
+ .proc-toolbar .control-field {
+ flex: 1 1 220px;
+ }
+
+ .footer-note {
+ border-top: var(--hairline);
+ padding-top: var(--space-md);
+ color: var(--on-surface-variant);
+ font-size: 0.85rem;
+ line-height: 1.55;
+ }
+
+ /* Container & Responsive Queries */
+ .card-wrapper { container-type: inline-size; }
+ @container (max-width: 480px) {
+ .arch-toolbar { flex-direction: column; align-items: stretch; }
+ }
+
+ @media (max-width: 1060px) {
+ .arch-workspace,
+ .split-two,
+ .split-even {
+ grid-template-columns: 1fr;
+ }
+ }
+
+ @media (max-width: 640px) {
+ .page-grid {
+ padding: var(--space-sm);
+ gap: var(--space-md);
+ }
+ .panel { padding: var(--space-md); }
+ .btn { min-height: 44px; }
+ }
+
+ @media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after {
+ animation-duration: 0.01ms !important;
+ transition-duration: 0.01ms !important;
+ scroll-behavior: auto !important;
+ }
+ }
+ </style>
+</head>
+<body>
+ <main class="page-grid">
+ <!-- Header -->
+ <header>
+ <h1 class="page-title">Arsitektur Metodologi Audit Piutang Usaha — Bab 16</h1>
+ <p class="page-lede">
+ Peta arsitektur sistem terpadu untuk menyelesaikan pengujian pada siklus penjualan dan penagihan:
+ menghubungkan penilaian risiko Fase I, pengujian pengendalian &amp; transaksi Fase II, prosedur analitis
+ substantif Fase III, hingga konfirmasi piutang usaha, prosedur alternatif, dan evaluasi kecukupan bukti
+ berdasarkan buku <em>Auditing and Assurance Services: An Integrated Approach</em> (Edisi ke-18).
+ </p>
+ </header>
+
+ <!-- Headline KPI Strip -->
+ <section class="kpi-grid" aria-label="Ringkasan struktur Bab 16">
+ <div class="kpi-card">
+ <span class="data-label">Arsitektur Metodologi</span>
+ <span class="kpi-value">3 Fase · 14 Node</span>
+ <span class="kpi-delta is-cyan">5 grup kontainer &amp; 19 aliran bukti bertipe</span>
+ </div>
+ <div class="kpi-card">
+ <span class="data-label">Pemetaan Tujuan Audit</span>
+ <span class="kpi-value">9 Tujuan Saldo</span>
+ <span class="kpi-delta">Terhubung ke 7 tujuan penjualan &amp; kas (Gbr. 16-2)</span>
+ </div>
+ <div class="kpi-card">
+ <span class="data-label">Anomali Hillsburg Hardware</span>
+ <span class="kpi-value">6,1% Cadangan/AR</span>
+ <span class="kpi-delta is-warn">Turun dari 7,5% (2022) — perlu uji nilai terealisasi</span>
+ </div>
+ <div class="kpi-card">
+ <span class="data-label">Program Audit Kinerja</span>
+ <span class="kpi-value">17 Prosedur</span>
+ <span class="kpi-delta">Konfirmasi positif &gt; $100.000 + sampel statistik</span>
+ </div>
+ </section>
+
+ <!-- Section 1: Interactive System Architecture Diagram -->
+ <section class="panel card-wrapper" aria-labelledby="arch-heading">
+ <div>
+ <h2 id="arch-heading" class="section-heading">Diagram Arsitektur Aliran Bukti &amp; Keputusan Audit</h2>
+ <p class="section-sub">
+ Klik node komponen atau kabel aliran untuk memeriksa peran audit, referensi gambar/tabel, serta ketergantungan
+ risikonya. Gunakan simulasi jejak langsung untuk menelusuri alur keputusan secara bertahap.
+ </p>
+ </div>
+
+ <!-- Toolbar -->
+ <div class="arch-toolbar">
+ <div class="control-field">
+ <label id="filter-label">Filter Fokus Fase / Jalur</label>
+ <div class="filter-group" role="group" aria-labelledby="filter-label">
+ <button type="button" class="btn is-active" data-filter="all" onclick="setPhaseFilter('all', this)">Semua Alur</button>
+ <button type="button" class="btn" data-filter="phase1" onclick="setPhaseFilter('phase1', this)">Fase I: Risiko</button>
+ <button type="button" class="btn" data-filter="phase2" onclick="setPhaseFilter('phase2', this)">Fase II: Kontrol</button>
+ <button type="button" class="btn" data-filter="phase3" onclick="setPhaseFilter('phase3', this)">Fase III: Analitis &amp; Rincian</button>
+ <button type="button" class="btn" data-filter="loop" onclick="setPhaseFilter('loop', this)">Loop Pengecualian</button>
+ </div>
+ </div>
+
+ <div class="trace-controls">
+ <div class="control-field">
+ <label for="trace-scenario">Skenario Jejak Bukti (Live Trace)</label>
+ <select id="trace-scenario" class="control-select" onchange="selectScenario(this.value)">
+ <option value="normal">1. Jalur Standar (Kontrol Efektif · CR Rendah)</option>
+ <option value="hillsburg">2. Anomali Rasio Hillsburg (Cadangan 7,5% → 6,1%)</option>
+ <option value="nonresponse">3. Non-Respons Konfirmasi → Loop Prosedur Alternatif</option>
+ <option value="revision">4. Pengecualian Fase II → Revisi CR &amp; Perluas Sampel</option>
+ </select>
+ </div>
+ <button type="button" id="btn-play-trace" class="btn btn-primary" onclick="toggleTracePlay()">Jalankan Jejak</button>
+ <button type="button" class="btn" onclick="stepTrace()">Langkah +1</button>
+ <button type="button" class="btn" onclick="resetTrace()">Reset</button>
+ <button type="button" id="btn-zoom-svg" class="btn" onclick="toggleSvgZoom()">Perbesar Kanvas</button>
+ </div>
+ </div>
+
+ <!-- Legend -->
+ <div class="legend-strip" aria-label="Legenda warna komponen dan tipe kabel aliran">
+ <div class="legend-block">
+ <span class="data-label">Komponen (Node):</span>
+ <span class="legend-item"><span class="legend-swatch" style="background: var(--kind-risk);"></span>Risiko &amp; Perencanaan</span>
+ <span class="legend-item"><span class="legend-swatch" style="background: var(--kind-test);"></span>Pengendalian &amp; Analitis</span>
+ <span class="legend-item"><span class="legend-swatch" style="background: var(--kind-hub);"></span>Hub &amp; Artefak Sentral</span>
+ <span class="legend-item"><span class="legend-swatch" style="background: var(--kind-detail);"></span>Pengujian Rincian &amp; Konfirmasi</span>
+ <span class="legend-item"><span class="legend-swatch" style="background: var(--kind-loop);"></span>Loop Pengecualian / Alternatif</span>
+ </div>
+ <div class="legend-block">
+ <span class="data-label">Aliran Kabel (Wire):</span>
+ <span class="legend-item"><span class="legend-line" style="background: var(--kind-risk);"></span>Aliran Metodologi</span>
+ <span class="legend-item"><span class="legend-line" style="background: var(--kind-hub);"></span>Umpan ke Hub</span>
+ <span class="legend-item"><span class="legend-line" style="background: var(--kind-test);"></span>Akumulasi Bukti</span>
+ <span class="legend-item"><span class="legend-line" style="background: var(--kind-detail);"></span>Konfirmasi Eksternal</span>
+ <span class="legend-item"><span class="legend-line is-dashed"></span>Loop Revisi / Alternatif</span>
+ </div>
+ </div>
+
+ <!-- Architecture Diagram + Inspector/Log -->
+ <div class="arch-workspace">
+ <div class="diagram-viewport" id="diagram-viewport">
+ <svg id="arch-svg" class="diagram-svg" viewBox="0 0 1240 632" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram arsitektur metodologi audit piutang usaha Bab 16">
+ <defs>
+ <marker id="arrow-seq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+ <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--kind-risk)" />
+ </marker>
+ <marker id="arrow-feed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+ <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--kind-hub)" />
+ </marker>
+ <marker id="arrow-evidence" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+ <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--kind-test)" />
+ </marker>
+ <marker id="arrow-confirm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+ <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--kind-detail)" />
+ </marker>
+ <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+ <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--kind-loop)" />
+ </marker>
+ </defs>
+
+ <!-- Background subtle grid -->
+ <g aria-hidden="true" opacity="0.22">
+ <line x1="278" y1="10" x2="278" y2="378" stroke="var(--outline-variant)" stroke-dasharray="2 4" />
+ <line x1="568" y1="10" x2="568" y2="378" stroke="var(--outline-variant)" stroke-dasharray="2 4" />
+ <line x1="874" y1="10" x2="874" y2="378" stroke="var(--outline-variant)" stroke-dasharray="2 4" />
+ </g>
+
+ <!-- 5 Containment Groups -->
+ <g class="arch-group" data-group="phase1">
+ <rect class="arch-group-rect" x="16" y="16" width="250" height="352" />
+ <rect class="arch-group-pill" x="26" y="6" width="192" height="20" />
+ <text class="arch-group-label" x="34" y="19">FASE I · RISIKO &amp; MATERIALITAS</text>
+ </g>
+
+ <g class="arch-group" data-group="phase2">
+ <rect class="arch-group-rect" x="292" y="16" width="264" height="352" />
+ <rect class="arch-group-pill" x="302" y="6" width="204" height="20" />
+ <text class="arch-group-label" x="310" y="19">FASE II · KONTROL &amp; TRANSAKSI</text>
+ </g>
+
+ <g class="arch-group" data-group="phase3">
+ <rect class="arch-group-rect" x="582" y="16" width="276" height="352" />
+ <rect class="arch-group-pill" x="592" y="6" width="210" height="20" />
+ <text class="arch-group-label" x="600" y="19">FASE IIIA · ANALITIS &amp; DATA ATB</text>
+ </g>
+
+ <g class="arch-group" data-group="phase3">
+ <rect class="arch-group-rect" x="884" y="16" width="340" height="352" />
+ <rect class="arch-group-pill" x="894" y="6" width="246" height="20" />
+ <text class="arch-group-label" x="902" y="19">FASE IIIB · RINCIAN &amp; KONFIRMASI</text>
+ </g>
+
+ <g class="arch-group" data-group="hub">
+ <rect class="arch-group-rect" x="16" y="406" width="1208" height="212" />
+ <rect class="arch-group-pill" x="26" y="396" width="388" height="20" />
+ <text class="arch-group-label" x="34" y="409">HUB SENTRAL · PEMETAAN TUJUAN, WORKSHEET &amp; EVALUASI AKHIR</text>
+ </g>
+
+ <!-- Wire Layer -->
+ <g id="wire-layer"></g>
+
+ <!-- Node Layer -->
+ <g id="node-layer"></g>
+
+ <!-- Active Trace Packet Indicator -->
+ <circle id="trace-packet" cx="-20" cy="-20" r="5" fill="var(--on-surface)" stroke="var(--primary)" stroke-width="2.5" opacity="0" aria-hidden="true" />
+ </svg>
+ </div>
+
+ <!-- Right Side: Component Inspector + Live Trace Log -->
+ <aside class="inspector-stack" aria-label="Inspektor komponen dan log jejak audit">
+ <div class="inspector-card" id="inspector-panel">
+ <span class="data-label">Inspektor Komponen / Aliran</span>
+ <div id="inspector-content"></div>
+ </div>
+
+ <div class="inspector-card">
+ <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+ <span class="data-label">Log Jejak Bukti (Live Trace)</span>
+ <span class="mono-num" id="trace-step-counter" style="font-size: 0.75rem; color: var(--primary);">Langkah 0/0</span>
+ </div>
+ <div class="log-list" id="trace-log-list" aria-live="polite"></div>
+ </div>
+ </aside>
+ </div>
+ </section>
+
+ <!-- Section 2: Figure 16-2 Objective Mapping & Evidence-Planning Worksheet -->
+ <section class="panel" aria-labelledby="matrix-heading">
+ <div>
+ <h2 id="matrix-heading" class="section-heading">Matriks Hubungan Tujuan Transaksi → Saldo Piutang (Gbr. 16-2 &amp; 16-7)</h2>
+ <p class="section-sub">
+ Pilih salah satu dari 9 tujuan audit terkait saldo piutang usaha untuk melihat bagaimana tujuan transaksi
+ penjualan dan penerimaan kas memengaruhinya, termasuk hubungan terbalik pada penerimaan kas, serta faktor
+ <em>Evidence-Planning Worksheet</em> yang menentukan luas pengujian rincian.
+ </p>
+ </div>
+
+ <div class="obj-pills" id="obj-selector" role="group" aria-label="Pilih tujuan audit terkait saldo piutang usaha"></div>
+
+ <div class="split-two">
+ <div class="table-wrap">
+ <table class="data-table" id="fig16-2-table" aria-label="Matriks Gambar 16-2 hubungan tujuan transaksi dan tujuan saldo">
+ <thead>
+ <tr>
+ <th>Kelas Transaksi &amp; Tujuan</th>
+ <th data-obj="detail">Kecocokan Rincian</th>
+ <th data-obj="existence">Keberadaan</th>
+ <th data-obj="completeness">Kelengkapan</th>
+ <th data-obj="accuracy">Akurasi</th>
+ <th data-obj="classification">Klasifikasi</th>
+ <th data-obj="cutoff">Pisah Batas</th>
+ <th data-obj="realizable">Nilai Terealisasi</th>
+ <th data-obj="rights">Hak</th>
+ <th data-obj="presentation">Penyajian</th>
+ </tr>
+ </thead>
+ <tbody id="fig16-2-body"></tbody>
+ </table>
+ </div>
+
+ <div class="well" id="obj-detail-card" aria-live="polite"></div>
+ </div>
+ </section>
+
+ <!-- Section 3: Hillsburg Hardware Co. Substantive Analytical Procedures (Table 16-3) -->
+ <section class="panel" aria-labelledby="sap-heading">
+ <div>
+ <h2 id="sap-heading" class="section-heading">Prosedur Analitis Substantif &amp; ADA — Hillsburg Hardware Co. (Tabel 16-3)</h2>
+ <p class="section-sub">
+ Perbandingan rasio 3 tahun terakhir mengungkap dua sinyal risiko utama pada 31 Desember 2023: penurunan rasio
+ cadangan piutang tak tertagih terhadap piutang usaha (7,5% → 6,1%) dan lonjakan proporsi piutang neto terhadap
+ total aset lancar (32,5% → 37,2%).
+ </p>
+ </div>
+
+ <div class="split-even" style="margin-top: var(--space-md);">
+ <div>
+ <div class="control-field" style="margin-bottom: var(--space-sm); max-width: 340px;">
+ <label for="chart-metric-mode">Tampilan Grafik Rasio</label>
+ <select id="chart-metric-mode" class="control-select" onchange="updateHillsburgChart(this.value)">
+ <option value="risk">Rasio Risiko Kunci (Cadangan/AR, AR Neto/Aset Lancar, Beban Piutang)</option>
+ <option value="margin">Rasio Operasional (Margin Kotor, Retur Penjualan)</option>
+ <option value="days">Perputaran Piutang (Hari Piutang Beredar)</option>
+ </select>
+ </div>
+ <div class="chart-box">
+ <canvas id="hillsburg-chart" aria-label="Grafik tren rasio analitis Hillsburg Hardware Co. 2021 hingga 2023"></canvas>
+ </div>
+ </div>
+
+ <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+ <div class="table-wrap">
+ <table class="data-table" aria-label="Tabel 16-3 Prosedur Analitis Substantif Hillsburg Hardware Co.">
+ <thead>
+ <tr>
+ <th>Rasio / Indikator Analitis</th>
+ <th class="num">31-12-23</th>
+ <th class="num">31-12-22</th>
+ <th class="num">31-12-21</th>
+ <th>Status &amp; Implikasi Audit</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>Margin kotor / penjualan neto</td>
+ <td class="num">27,85%</td>
+ <td class="num">27,70%</td>
+ <td class="num">27,68%</td>
+ <td><span class="status-chip">Stabil</span></td>
+ </tr>
+ <tr>
+ <td>Retur &amp; potongan penjualan / penjualan bruto</td>
+ <td class="num">0,9%</td>
+ <td class="num">0,9%</td>
+ <td class="num">0,9%</td>
+ <td><span class="status-chip">Konsisten</span></td>
+ </tr>
+ <tr>
+ <td>Beban piutang tak tertagih / penjualan neto</td>
+ <td class="num">2,3%</td>
+ <td class="num">2,6%</td>
+ <td class="num">2,6%</td>
+ <td><span class="status-chip is-warn">Pantau penurunan</span></td>
+ </tr>
+ <tr class="is-flagged">
+ <td><strong>Cadangan piutang tak tertagih / piutang usaha</strong></td>
+ <td class="num"><strong>6,1%</strong></td>
+ <td class="num">7,5%</td>
+ <td class="num">6,4%</td>
+ <td><span class="status-chip is-err">Flag Nilai Terealisasi</span></td>
+ </tr>
+ <tr>
+ <td>Jumlah hari piutang beredar (<em>Days AR</em>)</td>
+ <td class="num">48,09</td>
+ <td class="num">47,96</td>
+ <td class="num">49,32</td>
+ <td><span class="status-chip">Wajar</span></td>
+ </tr>
+ <tr class="is-flagged">
+ <td><strong>Piutang usaha neto / total aset lancar</strong></td>
+ <td class="num"><strong>37,2%</strong></td>
+ <td class="num">32,5%</td>
+ <td class="num">32,3%</td>
+ <td><span class="status-chip is-warn">Flag Pertumbuhan AR</span></td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+
+ <div class="well">
+ <span class="data-label">Pendalaman Data Disagregat &amp; Audit Data Analytics (ADA)</span>
+ <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+ Selain rasio agregat, auditor memanfaatkan perangkat lunak audit dan teknik visualisasi data (grafik batang umur piutang,
+ garis tren penjualan per bulan/produk, dan <em>scatterplot</em>) untuk menelaah daftar umur piutang guna menemukan:
+ <strong>(1)</strong> saldo pelanggan berukuran besar dan tidak biasa, <strong>(2)</strong> akun yang telah menunggak lama (&gt; 90 hari),
+ <strong>(3)</strong> piutang dari pihak berelasi, afiliasi, direksi, atau karyawan, serta <strong>(4)</strong> saldo kredit.
+ </p>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Section 4: Confirmation Decision Engine & Table 16-5 Audit Program -->
+ <section class="panel" aria-labelledby="prog-heading">
+ <div>
+ <h2 id="prog-heading" class="section-heading">Mesin Keputusan Konfirmasi &amp; Program Audit Kinerja (Tabel 16-5)</h2>
+ <p class="section-sub">
+ Simulasikan kondisi akun piutang untuk menentukan jenis konfirmasi dan prosedur alternatif yang tepat (Objektif 16-4),
+ serta telusuri seluruh 17 prosedur format kinerja pada audit Hillsburg Hardware Co.
+ </p>
+ </div>
+
+ <div class="split-two" style="margin-top: var(--space-md);">
+ <!-- Left: 17 Procedures Table -->
+ <div>
+ <div class="proc-toolbar">
+ <div class="control-field">
+ <label for="proc-search">Cari Prosedur Audit (Tabel 16-5)</label>
+ <input id="proc-search" type="text" class="control-input" placeholder="Ketik kata kunci (mis. konfirmasi, pisah batas, berelasi)..." oninput="filterProcedures()">
+ </div>
+ <div class="control-field" style="max-width: 240px;">
+ <label for="proc-cat">Filter Kategori Prosedur</label>
+ <select id="proc-cat" class="control-select" onchange="filterProcedures()">
+ <option value="all">Semua Kategori (17)</option>
+ <option value="atb">Rekonsiliasi &amp; Neraca Umur (ATB)</option>
+ <option value="sap">Prosedur Analitis &amp; Saldo Khusus</option>
+ <option value="confirm">Konfirmasi &amp; Prosedur Alternatif</option>
+ <option value="allowance">Kolektibilitas &amp; Cadangan</option>
+ <option value="cutoff">Pisah Batas (Cutoff)</option>
+ <option value="disclosure">Hak &amp; Pengungkapan</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
+ <table class="data-table" aria-label="Tabel 16-5 Program Audit Pengujian Rincian Saldo Hillsburg Hardware Co.">
+ <thead>
+ <tr>
+ <th style="width: 44px;">No.</th>
+ <th>Prosedur Audit (Format Kinerja)</th>
+ <th style="width: 170px;">Tujuan Utama</th>
+ </tr>
+ </thead>
+ <tbody id="proc-table-body"></tbody>
+ </table>
+ </div>
+ </div>
+
+ <!-- Right: Interactive Confirmation & Alternative Procedure Evaluator -->
+ <div class="well">
+ <span class="data-label">Simulator Keputusan Konfirmasi Piutang (Objektif 16-4)</span>
+ <p style="margin: var(--space-xs) 0 var(--space-md) 0; font-size: 0.86rem; color: var(--on-surface-variant);">
+ Sesuaikan parameter akun pelanggan untuk melihat rekomendasi standar auditing (AICPA/PCAOB) serta alur tindak lanjutnya.
+ </p>
+
+ <div class="sim-controls-grid">
+ <div class="control-field">
+ <label for="sim-balance">Profil Saldo Akun</label>
+ <select id="sim-balance" class="control-select" onchange="updateConfirmationSim()">
+ <option value="large">Saldo Individual Besar (&gt; $100.000 / Material)</option>
+ <option value="small">Banyak Saldo Kecil Seragam (Ritel / Utilitas)</option>
+ </select>
+ </div>
+ <div class="control-field">
+ <label for="sim-control">Efektivitas Kontrol Internal</label>
+ <select id="sim-control" class="control-select" onchange="updateConfirmationSim()">
+ <option value="effective">Efektif (CR Rendah)</option>
+ <option value="weak">Lemah / Tidak Memadai (CR Tinggi)</option>
+ </select>
+ </div>
+ <div class="control-field">
+ <label for="sim-response">Status Respons Konfirmasi</label>
+ <select id="sim-response" class="control-select" onchange="updateConfirmationSim()">
+ <option value="agreed">Dijawab Setuju Tanpa Pengecualian</option>
+ <option value="no_reply">Tidak Ada Balasan (Setelah Permintaan ke-2)</option>
+ <option value="diff_timing">Selisih: Kas / Barang dalam Perjalanan</option>
+ <option value="diff_error">Selisih: Sengketa / Salah Tagih / Retur</option>
+ </select>
+ </div>
+ </div>
+
+ <div id="sim-output" class="decision-box" aria-live="polite"></div>
+ </div>
+ </div>
+ </section>
+
+ <footer class="footer-note">
+ <strong>Sumber Materi:</strong> Disusun dari buku <em>Auditing and Assurance Services: An Integrated Approach</em>
+ (Edisi ke-18, Alvin A. Arens, Randal J. Elder, Mark S. Beasley, &amp; Chris E. Hogan), berfokus pada
+ <strong>Bab 16: Completing the Tests in the Sales and Collection Cycle: Accounts Receivable</strong> (Gambar 16-1,
+ Gambar 16-2, Gambar 16-7, Tabel 16-3, Tabel 16-5, dan Objektif 16-1 s.d. 16-5), dengan keterhubungan ke Bab 7
+ (Bukti &amp; ADA), Bab 13–15 (Pengujian Pengendalian &amp; Transaksi), dan Bab 17 (Sampling Pengujian Rincian Saldo).
+ </footer>
+ </main>
+
+ <script>
+ /* =========================================================================
+ DATA DEFINITIONS (Strictly grounded in Chapter 16 & connected chapters)
+ ========================================================================= */
+ const KIND_META = {
+ risk: {
+ label: `Risiko & Perencanaan`,
+ color: `var(--kind-risk)`,
+ bg: `var(--kind-risk-bg)`
+ },
+ test: {
+ label: `Pengendalian & Analitis`,
+ color: `var(--kind-test)`,
+ bg: `var(--kind-test-bg)`
+ },
+ hub: {
+ label: `Hub & Artefak Sentral`,
+ color: `var(--kind-hub)`,
+ bg: `var(--kind-hub-bg)`
+ },
+ detail: {
+ label: `Pengujian Rincian & Konfirmasi`,
+ color: `var(--kind-detail)`,
+ bg: `var(--kind-detail-bg)`
+ },
+ loop: {
+ label: `Loop Pengecualian / Alternatif`,
+ color: `var(--kind-loop)`,
+ bg: `var(--kind-loop-bg)`
+ }
+ };
+
+ const FLOW_META = {
+ seq: { label: `Aliran Metodologi`, color: `var(--kind-risk)`, marker: `url(#arrow-seq)`, dashed: false },
+ feed: { label: `Umpan ke Hub`, color: `var(--kind-hub)`, marker: `url(#arrow-feed)`, dashed: false },
+ evidence: { label: `Akumulasi Bukti`, color: `var(--kind-test)`, marker: `url(#arrow-evidence)`, dashed: false },
+ confirm: { label: `Konfirmasi Eksternal`, color: `var(--kind-detail)`, marker: `url(#arrow-confirm)`, dashed: false },
+ loop: { label: `Loop Revisi / Alternatif`, color: `var(--kind-loop)`, marker: `url(#arrow-loop)`, dashed: true }
+ };
+
+ const NODES = [
+ {
+ id: `N1`,
+ phase: `phase1`,
+ kind: `risk`,
+ x: 28, y: 46, w: 226, h: 90,
+ title: `Risiko Signifikan & RMM`,
+ sub: `Risiko Bawaan & Kecurangan`,
+ lines: [`• Nilai terealisasi & pisah batas`, `• Skeptisisme profesional auditor`],
+ ref: `Gambar 16-1 · Fase I (Objektif 16-1)`,
+ desc: `Auditor mengidentifikasi risiko signifikan dan menilai risiko salah saji material (Risiko Bawaan & Risiko Kecurangan) untuk piutang usaha berdasarkan pemahaman industri, strategi kredit pelanggan, dan hasil audit tahun sebelumnya.`,
+ objectives: [`Nilai Terealisasi`, `Pisah Batas`, `Keberadaan`]
+ },
+ {
+ id: `N2`,
+ phase: `phase1`,
+ kind: `risk`,
+ x: 28, y: 152, w: 226, h: 86,
+ title: `Materialitas Kinerja`,
+ sub: `Alokasi Saldo Piutang Usaha`,
+ lines: [`• Tolerable misstatement saldo`, `• Memandu luas & ukuran sampel`],
+ ref: `Gambar 16-1 · Fase I & Bab 8`,
+ desc: `Menetapkan materialitas kinerja (performance materiality) khusus untuk akun piutang usaha sebagai tolok ukur untuk mengevaluasi salah saji yang ditemukan serta menentukan ukuran sampel konfirmasi.`,
+ objectives: [`Semua 9 Tujuan Saldo`]
+ },
+ {
+ id: `N3`,
+ phase: `phase1`,
+ kind: `risk`,
+ x: 28, y: 254, w: 226, h: 100,
+ title: `Penilaian Risiko Kontrol`,
+ sub: `3 Aspek Kunci Siklus Penjualan`,
+ lines: [`• Cegah penggelapan (embezzlement)`, `• Pengendalian pisah batas (cutoff)`, `• Kontrol cadangan tak tertagih`],
+ ref: `Gambar 16-1 · Fase I (Objektif 16-1)`,
+ desc: `Menilai risiko pengendalian awal untuk siklus penjualan dan penagihan dengan perhatian khusus pada pencegahan penggelapan kas, akurasi pisah batas akhir tahun, dan estimasi cadangan piutang tak tertagih.`,
+ objectives: [`Keberadaan`, `Kelengkapan`, `Pisah Batas`, `Nilai Terealisasi`]
+ },
+ {
+ id: `N4`,
+ phase: `phase2`,
+ kind: `test`,
+ x: 304, y: 46, w: 240, h: 112,
+ title: `Uji Kontrol & Transaksi`,
+ sub: `5 Kelas Transaksi (Bab 14–15)`,
+ lines: [`• Penjualan & Penerimaan kas`, `• Retur, penghapusan, beban piutang`, `• Vouching, tracing & sampling`],
+ ref: `Gambar 16-1 · Fase II (Bab 14–15)`,
+ desc: `Merancang dan melaksanakan pengujian pengendalian (TOC) serta pengujian substantif transaksi (STOT) atas lima kelas transaksi siklus penjualan dan penagihan untuk membuktikan efektivitas kontrol dan kewajaran nilai moneter transaksi.`,
+ objectives: [`Kecocokan Rincian`, `Keberadaan`, `Kelengkapan`, `Akurasi`, `Klasifikasi`, `Pisah Batas`, `Penyajian`]
+ },
+ {
+ id: `N5`,
+ phase: `phase2`,
+ kind: `test`,
+ x: 304, y: 176, w: 240, h: 96,
+ title: `Evaluasi Pengecualian`,
+ sub: `Analisis Tingkat Penyimpangan`,
+ lines: [`• Bandingkan SER terhadap TER`, `• Tentukan penyebab & implikasi`, `• Konfirmasi pencapaian PDR`],
+ ref: `Bab 14–15 & Gambar 16-1`,
+ desc: `Menganalisis setiap pengecualian hasil uji pengendalian dan transaksi. Auditor menghitung kelonggaran risiko sampling (TER dikurangi SER) untuk memutuskan apakah penilaian risiko pengendalian awal didukung oleh bukti.`,
+ objectives: [`Keberadaan`, `Kelengkapan`, `Akurasi`]
+ },
+ {
+ id: `N6`,
+ phase: `loop`,
+ kind: `loop`,
+ x: 304, y: 290, w: 240, h: 64,
+ title: `Loop Revisi Risiko (CR ↑)`,
+ sub: `Jika Hasil Fase II Tidak Memuaskan`,
+ lines: [`• Naikkan CR → turunkan PDR / ARIA`],
+ ref: `Objektif 16-5 (16-19) & Bab 15`,
+ desc: `Apabila tingkat pengecualian melampaui batas toleransi atau kontrol gagal beroperasi efektif, auditor wajib merevisi Risiko Pengendalian ke atas sehingga Risiko Deteksi Terencana (PDR) dan ARIA turun, menuntut pengujian rincian saldo yang lebih luas.`,
+ objectives: [`Revisi Luas Bukti Fase III`]
+ },
+ {
+ id: `N7`,
+ phase: `phase3`,
+ kind: `test`,
+ x: 594, y: 46, w: 252, h: 122,
+ title: `Prosedur Analitis Substantif`,
+ sub: `Rasio Hillsburg (Tabel 16-3)`,
+ lines: [`• Margin 27,85% | Hari AR 48,09`, `• Flag: Cadangan/AR 7,5% → 6,1%`, `• Flag: AR Neto/Aset Lancar 37,2%`],
+ ref: `Tabel 16-3 · Fase III (Objektif 16-2)`,
+ desc: `Melaksanakan prosedur analitis substantif menggunakan rasio tren 3 tahun serta data disagregat per bulan/produk. Penurunan rasio cadangan dan kenaikan porsi piutang terhadap aset lancar menuntut pengujian lebih mendalam pada nilai terealisasi dan keberadaan.`,
+ objectives: [`Nilai Terealisasi`, `Keberadaan`, `Akurasi`]
+ },
+ {
+ id: `N8`,
+ phase: `phase3`,
+ kind: `hub`,
+ x: 594, y: 186, w: 252, h: 112,
+ title: `Neraca Umur Piutang & ADA`,
+ sub: `Aged Trial Balance & Visualisasi`,
+ lines: [`• Footing & trace total ke Buku Besar`, `• Trace 10 akun ATB ↔ 5 akun DB`, `• Flag saldo besar, macet, berelasi`],
+ ref: `Tabel 16-5 (No. 1–3, 8–9) & ADA`,
+ desc: `Memperoleh daftar umur piutang (aged trial balance), menguji kecocokan matematis dengan perangkat lunak audit (ADA), mencocokkan ke buku besar dan basis data piutang, serta menandai saldo besar, berelasi, atau menunggak lebih dari 90 hari.`,
+ objectives: [`Kecocokan Rincian`, `Klasifikasi`, `Nilai Terealisasi`]
+ },
+ {
+ id: `N9`,
+ phase: `phase3`,
+ kind: `detail`,
+ x: 898, y: 46, w: 312, h: 118,
+ title: `Konfirmasi Piutang Usaha`,
+ sub: `Positif (> $100rb + Sampel) vs Negatif`,
+ lines: [`• Uji Keberadaan, Akurasi, Pisah Batas`, `• Permintaan ke-1 & ke-2 oleh auditor`, `• Analisis selisih waktu vs salah saji`],
+ ref: `Objektif 16-4 & Tabel 16-5 (No. 10)`,
+ desc: `Prosedur pengujian rincian terpenting untuk piutang usaha. Konfirmasi positif wajib bagi akun > $100.000 dan sampel statistik; konfirmasi negatif hanya layak bila kontrol efektif, banyak saldo kecil, dan penerima diyakini menanggapi.`,
+ objectives: [`Keberadaan`, `Akurasi`, `Pisah Batas`]
+ },
+ {
+ id: `N10`,
+ phase: `loop`,
+ kind: `loop`,
+ x: 898, y: 182, w: 312, h: 86,
+ title: `Loop Prosedur Alternatif`,
+ sub: `Jika Konfirmasi Positif Tak Dijawab`,
+ lines: [`• Bukti penerimaan kas pasca-neraca`, `• Faktur penjualan & dokumen pengiriman`],
+ ref: `Objektif 16-4 & Tabel 16-5 (No. 11)`,
+ desc: `Untuk setiap konfirmasi positif yang tidak dijawab setelah permintaan pertama dan kedua, auditor melaksanakan prosedur alternatif: memeriksa bukti pembayaran kas setelah tanggal neraca (remittance advice) serta mencocokkan faktur dengan dokumen pengiriman.`,
+ objectives: [`Keberadaan`, `Akurasi`]
+ },
+ {
+ id: `N11`,
+ phase: `phase3`,
+ kind: `detail`,
+ x: 898, y: 284, w: 312, h: 72,
+ title: `Pisah Batas, Cadangan & Hak`,
+ sub: `Cutoff, Nilai Terealisasi & Penyajian`,
+ lines: [`• 20 penjualan akhir/awal tahun & retur`, `• Kredit > 90 hari, notulen dewan, catatan`],
+ ref: `Tabel 16-5 (No. 5–7, 12–17)`,
+ desc: `Menguji pisah batas penjualan dan retur akhir tahun, mengevaluasi kecukupan cadangan piutang tak tertagih bersama manajer kredit, memeriksa notulen rapat direksi untuk piutang yang dijaminkan/difaktorkan, dan memverifikasi pengungkapan catatan kaki.`,
+ objectives: [`Pisah Batas`, `Nilai Terealisasi`, `Hak`, `Klasifikasi`, `Penyajian`]
+ },
+ {
+ id: `N12`,
+ phase: `hub`,
+ kind: `hub`,
+ x: 32, y: 444, w: 360, h: 146,
+ title: `Matriks 9 Tujuan Saldo Piutang`,
+ sub: `Pemetaan Transaksi → Saldo (Gambar 16-2)`,
+ lines: [`• Penjualan: Kejadian→Ada | Lengkap→Lengkap`, `• Kas: Kejadian→Lengkap | Lengkap→Ada`, `• Saldo khusus: Nilai Terealisasi, Hak, Sajian`],
+ ref: `Gambar 16-2 (Objektif 16-1 & 16-3)`,
+ desc: `Menghubungkan 7 tujuan audit transaksi (penjualan dan penerimaan kas) ke 9 tujuan audit saldo piutang usaha. Menunjukkan hubungan terbalik pada kas: penerimaan kas fiktif melanggar Kelengkapan piutang, sedangkan kas tidak dicatat melanggar Keberadaan piutang.`,
+ objectives: [`Semua 9 Tujuan Saldo`]
+ },
+ {
+ id: `N13`,
+ phase: `hub`,
+ kind: `hub`,
+ x: 428, y: 444, w: 400, h: 146,
+ title: `Evidence-Planning Worksheet`,
+ sub: `Integrator Risiko & PDR (Gambar 16-7)`,
+ lines: [`• Input: AAR, IR, CR (Penjualan/Kas/Lain), SAP`, `• Output: Planned Detection Risk per tujuan`, `• Mengatur sifat, saat & jumlah sampel`],
+ ref: `Gambar 16-7 & Bab 9, 15, 17`,
+ desc: `Kertas kerja pusat yang menyatukan seluruh pertimbangan Fase I (AAR, IR, CR, materialitas), Fase II (hasil TOC & STOT), dan Fase III (hasil SAP) untuk menetapkan Planned Detection Risk dan rencana bukti pengujian rincian saldo pada setiap kolom tujuan.`,
+ objectives: [`Perencanaan PDR & Sampel`]
+ },
+ {
+ id: `N14`,
+ phase: `hub`,
+ kind: `detail`,
+ x: 864, y: 444, w: 344, h: 146,
+ title: `Program Audit & Evaluasi Akhir`,
+ sub: `17 Prosedur Hillsburg & Keputusan (Tabel 16-5)`,
+ lines: [`• Eksekusi terpadu 17 prosedur kinerja`, `• Proyeksi salah saji + risiko sampling (Bab 17)`, `• Simpulkan kewajaran saldo & pengungkapan`],
+ ref: `Tabel 16-5 & Bab 17 (Objektif 16-5)`,
+ desc: `Mengonversi program format desain menjadi 17 prosedur format kinerja yang efisien, memproyeksikan salah saji dari sampel konfirmasi, membandingkannya dengan salah saji yang dapat ditoleransi, dan memutuskan apakah bukti sudah cukup atau perlu penyesuaian.`,
+ objectives: [`Evaluasi Kecukupan Bukti`]
+ }
+ ];
+
+ const WIRES = [
+ {
+ id: `W1`, from: `N1`, to: `N2`, flow: `seq`,
+ path: `M 141 136 L 141 152`,
+ label: `RMM`, lx: 164, ly: 146,
+ desc: `Penilaian risiko salah saji material menginformasikan penetapan materialitas kinerja untuk piutang usaha.`
+ },
+ {
+ id: `W2`, from: `N2`, to: `N3`, flow: `seq`,
+ path: `M 141 238 L 141 254`,
+ label: `Batas`, lx: 164, ly: 248,
+ desc: `Materialitas kinerja menentukan ambang batas dalam mengevaluasi pengendalian siklus penjualan dan penagihan.`
+ },
+ {
+ id: `W3`, from: `N3`, to: `N4`, flow: `seq`,
+ path: `M 254 304 L 273 304 L 273 92 L 304 92`,
+ label: `CR Awal`, lx: 273, ly: 204,
+ desc: `Risiko pengendalian awal mengarahkan desain pengujian pengendalian (TOC) dan pengujian substantif transaksi (STOT).`
+ },
+ {
+ id: `W4`, from: `N4`, to: `N5`, flow: `evidence`,
+ path: `M 424 158 L 424 176`,
+ label: `Temuan`, lx: 454, ly: 169,
+ desc: `Hasil pengujian atas 5 kelas transaksi dievaluasi tingkat pengecualiannya (SER vs TER).`
+ },
+ {
+ id: `W5`, from: `N5`, to: `N6`, flow: `loop`,
+ path: `M 424 272 L 424 290`,
+ label: `SER > Batas`, lx: 462, ly: 283,
+ desc: `Jika penyimpangan kontrol melebihi batas yang dapat ditoleransi, pemicu loop revisi risiko aktif.`
+ },
+ {
+ id: `W6`, from: `N6`, to: `N13`, flow: `loop`,
+ path: `M 424 354 L 424 444`,
+ label: `Revisi CR ↑ / PDR ↓`, lx: 486, ly: 390,
+ desc: `Kenaikan CR yang direvisi masuk langsung ke Evidence-Planning Worksheet untuk menurunkan PDR dan memperluas sampel Fase III.`
+ },
+ {
+ id: `W7`, from: `N5`, to: `N7`, flow: `seq`,
+ path: `M 544 224 L 568 224 L 568 107 L 594 107`,
+ label: `Dukungan Kontrol`, lx: 568, ly: 164,
+ desc: `Hasil evaluasi Fase II menentukan seberapa besar keandalan yang dapat diberikan sebelum melaksanakan prosedur analitis substantif.`
+ },
+ {
+ id: `W8`, from: `N7`, to: `N8`, flow: `evidence`,
+ path: `M 720 168 L 720 186`,
+ label: `Flag Rasio`, lx: 754, ly: 179,
+ desc: `Sinyal rasio (mis. Cadangan/AR turun ke 6,1%) mengarahkan pemeriksaan disagregat pada daftar umur piutang.`
+ },
+ {
+ id: `W9`, from: `N7`, to: `N9`, flow: `confirm`,
+ path: `M 846 107 L 898 107`,
+ label: `Skala Uji`, lx: 872, ly: 96,
+ desc: `Hasil prosedur analitis substantif memengaruhi ukuran sampel konfirmasi piutang usaha.`
+ },
+ {
+ id: `W10`, from: `N8`, to: `N9`, flow: `confirm`,
+ path: `M 846 242 L 874 242 L 874 134 L 898 134`,
+ label: `> $100rb + Sampel`, lx: 874, ly: 192,
+ desc: `Daftar umur piutang (ATB) yang telah direkonsiliasi menjadi populasi pemilihan akun > $100.000 dan sampel statistik untuk konfirmasi.`
+ },
+ {
+ id: `W11`, from: `N8`, to: `N11`, flow: `evidence`,
+ path: `M 720 298 L 720 324 L 898 324`,
+ label: `Akun > 90 Hari`, lx: 816, ly: 316,
+ desc: `Akun menunggak > 90 hari, saldo kredit, dan piutang berelasi diteruskan ke pengujian kolektibilitas dan pengungkapan.`
+ },
+ {
+ id: `W12`, from: `N9`, to: `N10`, flow: `loop`,
+ path: `M 1054 164 L 1054 182`,
+ label: `Tak Dijawab`, lx: 1094, ly: 175,
+ desc: `Konfirmasi positif yang tidak mendapat balasan pada permintaan ke-1 dan ke-2 memicu prosedur alternatif.`
+ },
+ {
+ id: `W13`, from: `N10`, to: `N11`, flow: `loop`,
+ path: `M 1054 268 L 1054 284`,
+ label: `Bukti Pengganti`, lx: 1102, ly: 278,
+ desc: `Bukti penerimaan kas pasca-neraca dan dokumen pengiriman melengkapi verifikasi saldo sebelum evaluasi akhir.`
+ },
+ {
+ id: `W14`, from: `N3`, to: `N13`, flow: `feed`,
+ path: `M 141 354 L 141 386 L 540 386 L 540 444`,
+ label: `IR, Mat & CR`, lx: 344, ly: 386,
+ desc: `Faktor risiko bawaan, materialitas kinerja, dan risiko pengendalian Fase I mengisi baris atas Evidence-Planning Worksheet.`
+ },
+ {
+ id: `W15`, from: `N4`, to: `N12`, flow: `feed`,
+ path: `M 304 132 L 287 132 L 287 372 L 212 372 L 212 444`,
+ label: `Pemetaan 7→9`, lx: 248, ly: 368,
+ desc: `Hasil uji transaksi penjualan dan kas dipetakan ke masing-masing dari 9 tujuan saldo piutang melalui matriks Gambar 16-2.`
+ },
+ {
+ id: `W16`, from: `N12`, to: `N13`, flow: `feed`,
+ path: `M 392 517 L 428 517`,
+ label: `Cakupan`, lx: 410, ly: 506,
+ desc: `Matriks menunjukkan tujuan mana yang sudah terdukung uji transaksi dan mana yang bergantung penuh pada pengujian rincian.`
+ },
+ {
+ id: `W17`, from: `N13`, to: `N14`, flow: `seq`,
+ path: `M 828 517 L 864 517`,
+ label: `Rencana PDR`, lx: 846, ly: 506,
+ desc: `Planned Detection Risk dan ukuran sampel dari Worksheet diterjemahkan ke 17 prosedur audit format kinerja.`
+ },
+ {
+ id: `W18`, from: `N11`, to: `N14`, flow: `confirm`,
+ path: `M 1054 356 L 1054 444`,
+ label: `Bukti Rincian`, lx: 1096, ly: 390,
+ desc: `Seluruh temuan konfirmasi, prosedur alternatif, pisah batas, cadangan, dan pengungkapan dievaluasi di tahap penyelesaian.`
+ },
+ {
+ id: `W19`, from: `N14`, to: `N13`, flow: `loop`,
+ path: `M 1036 590 L 1036 606 L 628 606 L 628 590`,
+ label: `Salah Saji Proyeksi > Batas → Perluas / Sesuaikan`, lx: 832, ly: 600,
+ desc: `Jika salah saji yang diproyeksikan (plus cadangan risiko sampling) melampaui tolerable misstatement, auditor memperluas pengujian atau meminta klien melakukan penyesuaian.`
+ }
+ ];
+
+ const TRACE_SCENARIOS = {
+ normal: {
+ name: `Jalur Standar (Kontrol Efektif · CR Rendah)`,
+ steps: [
+ { node: `N1`, wire: null, loop: false, text: `Fase I: Menilai Risiko Bawaan & RMM pada piutang usaha (fokus pisah batas & nilai terealisasi).` },
+ { node: `N2`, wire: `W1`, loop: false, text: `Menetapkan materialitas kinerja untuk akun piutang usaha sebagai batas toleransi salah saji.` },
+ { node: `N3`, wire: `W2`, loop: false, text: `Menilai Risiko Pengendalian (CR) awal rendah berdasarkan pemisahan tugas, otorisasi kredit & pengawasan cadangan.` },
+ { node: `N4`, wire: `W3`, loop: false, text: `Fase II: Melakukan TOC & STOT pada penjualan, penerimaan kas, retur, dan penghapusan piutang.` },
+ { node: `N5`, wire: `W4`, loop: false, text: `Evaluasi sampel Fase II: SER sangat rendah (jauh di bawah TER), sehingga CR rendah terkonfirmasi.` },
+ { node: `N12`, wire: `W15`, loop: false, text: `Memetakan dukungan 7 tujuan transaksi ke 9 tujuan saldo piutang melalui Matriks Gambar 16-2.` },
+ { node: `N13`, wire: `W16`, loop: false, text: `Mengisi Evidence-Planning Worksheet: CR rendah memungkinkan PDR moderat-tinggi dan ukuran sampel lebih kecil.` },
+ { node: `N7`, wire: `W7`, loop: false, text: `Fase IIIA: Menjalankan Prosedur Analitis Substantif (rasio margin, hari piutang) — hasil mendukung kewajaran.` },
+ { node: `N8`, wire: `W8`, loop: false, text: `Merekonsiliasi Aged Trial Balance (ATB) dengan Buku Besar dan memilih akun > $100.000 + sampel statistik.` },
+ { node: `N9`, wire: `W10`, loop: false, text: `Fase IIIB: Mengirim konfirmasi positif untuk akun besar dan memperoleh jawaban setuju.` },
+ { node: `N11`, wire: `W11`, loop: false, text: `Melengkapi uji pisah batas 20 transaksi, kecukupan cadangan, notulen dewan, dan pengungkapan catatan kaki.` },
+ { node: `N14`, wire: `W18`, loop: false, text: `Penyelesaian: Seluruh 17 prosedur Tabel 16-5 selesai; salah saji di bawah batas toleransi → saldo piutang wajar.` }
+ ]
+ },
+ hillsburg: {
+ name: `Anomali Rasio Hillsburg (Cadangan 7,5% → 6,1%)`,
+ steps: [
+ { node: `N1`, wire: null, loop: false, text: `Fase I: Mengidentifikasi Nilai Terealisasi (estimasi cadangan) sebagai area berisiko signifikan pada Hillsburg Hardware.` },
+ { node: `N7`, wire: `W7`, loop: false, text: `Tabel 16-3 Flag! Rasio Cadangan/AR turun dari 7,5% (2022) menjadi 6,1% (2023), sementara AR Neto/Aset Lancar naik ke 37,2%.` },
+ { node: `N8`, wire: `W8`, loop: false, text: `Menggunakan ADA untuk menelusuri ATB: mengisolasi akun menunggak > 90 hari dan tren keterlambatan per produk.` },
+ { node: `N13`, wire: `W16`, loop: false, text: `Worksheet menyesuaikan PDR menjadi Rendah khusus pada kolom Nilai Terealisasi (Realizable Value).` },
+ { node: `N11`, wire: `W11`, loop: false, text: `Prosedur 12–13: Mendiskusikan akun > 90 hari dengan manajer kredit, memeriksa arsip kredit & penerimaan kas pasca-neraca.` },
+ { node: `N14`, wire: `W18`, loop: false, text: `Menilai kecukupan cadangan piutang tak tertagih; jika kurang, mengusulkan penyesuaian kenaikan beban piutang tak tertagih.` }
+ ]
+ },
+ nonresponse: {
+ name: `Non-Respons Konfirmasi → Loop Prosedur Alternatif`,
+ steps: [
+ { node: `N8`, wire: null, loop: false, text: `Memilih semua saldo > $100.000 dan sampel statistik dari Aged Trial Balance yang telah di-footing.` },
+ { node: `N9`, wire: `W10`, loop: false, text: `Mengirim konfirmasi positif permintaan ke-1 dan permintaan ke-2; beberapa pelanggan besar tetap tidak membalas.` },
+ { node: `N10`, wire: `W12`, loop: true, text: `LOOP PROSEDUR ALTERNATIF: Tidak boleh dianggap temuan minor — auditor wajib memverifikasi keberadaan piutang lewat dokumen pengganti.` },
+ { node: `N10`, wire: null, loop: true, text: `Memeriksa penerimaan kas setelah tanggal neraca (remittance advice & pencocokan per faktur) serta dokumen pengiriman (bill of lading).` },
+ { node: `N11`, wire: `W13`, loop: true, text: `Memastikan tanggal pengiriman membuktikan hak kepemilikan telah berpindah sebelum 31 Desember (uji pisah batas).` },
+ { node: `N14`, wire: `W18`, loop: false, text: `Prosedur 11 tuntas: seluruh saldo non-respons terverifikasi eksistensinya melalui bukti kas pasca-neraca dan dokumen pengiriman.` }
+ ]
+ },
+ revision: {
+ name: `Pengecualian Fase II → Revisi CR & Perluas Sampel`,
+ steps: [
+ { node: `N3`, wire: null, loop: false, text: `Fase I: Auditor semula berencana mengandalkan kontrol penagihan dan pisah batas (CR dinilai rendah).` },
+ { node: `N4`, wire: `W3`, loop: false, text: `Fase II: Menjalankan pengujian kontrol dan substantif transaksi atas sampel faktur penjualan dan dokumen pengiriman.` },
+ { node: `N5`, wire: `W4`, loop: false, text: `Ditemukan beberapa faktur tidak didukung dokumen pengiriman sah; SER mendekati atau melampaui TER.` },
+ { node: `N6`, wire: `W5`, loop: true, text: `LOOP REVISI RISIKO: Penilaian CR tidak didukung bukti! Auditor menaikkan Risiko Pengendalian (CR) untuk tujuan Keberadaan & Pisah Batas.` },
+ { node: `N13`, wire: `W6`, loop: true, text: `Worksheet menurunkan PDR & ARIA, memaksa peningkatan jumlah sampel pengujian rincian saldo piutang.` },
+ { node: `N9`, wire: `W10`, loop: false, text: `Memperluas jumlah konfirmasi positif pada akhir tahun dan memperketat uji pisah batas 20 transaksi (Prosedur 14).` },
+ { node: `N14`, wire: `W19`, loop: true, text: `Jika proyeksi salah saji + risiko sampling > tolerable misstatement, populasi ditolak → perluas pengujian atau sesuaikan laporan.` }
+ ]
+ }
+ };
+
+ /* Figure 16-2 Objectives & Matrix Data */
+ const BALANCE_OBJECTIVES = [
+ {
+ key: `detail`,
+ name: `Kecocokan Rincian (Detail tie-in)`,
+ salesObj: `Posting dan pengikhtisaran (Posting & summarization)`,
+ cashObj: `Posting dan pengikhtisaran (Posting & summarization)`,
+ epwNote: `Dapat didukung kuat oleh uji pengendalian & transaksi pada pencatatan jurnal ke basis data piutang, ditambah verifikasi footing ATB dan rekonsiliasi ke buku besar.`,
+ procs: [`1. Cocokkan total ATB ke Buku Besar`, `2. Foot & cross-foot ATB dengan software`, `8. Trace 10 akun ATB ke DB piutang`, `9. Trace 5 akun DB piutang ke ATB`]
+ },
+ {
+ key: `existence`,
+ name: `Keberadaan (Existence)`,
+ salesObj: `Keterjadian (Occurrence) — penjualan tercatat benar-benar terjadi`,
+ cashObj: `Kelengkapan (Completeness) — kas yang diterima tidak disembunyikan/lupa dicatat sehingga piutang tampak masih ada`,
+ epwNote: `Tujuan utama konfirmasi piutang usaha. Jika kontrol atas pencatatan kas lemah (risiko penggelapan/lapping), piutang fiktif dapat tetap terbuka di buku.`,
+ procs: [`10. Konfirmasi positif piutang (> $100rb + sampel)`, `11. Prosedur alternatif untuk konfirmasi tak terjawab`]
+ },
+ {
+ key: `completeness`,
+ name: `Kelengkapan (Completeness)`,
+ salesObj: `Kelengkapan (Completeness) — seluruh pengiriman telah difakturkan`,
+ cashObj: `Keterjadian (Occurrence) — pencatatan kas fiktif atau pembalik tidak sah yang menghapus saldo piutang secara keliru`,
+ epwNote: `Konfirmasi piutang jarang efektif mendeteksi kurang saji (completeness) karena pelanggan enggan melaporkan tagihan yang kurang. Bergantung pada tracing dari dokumen pengiriman & ATB ke DB.`,
+ procs: [`9. Trace 5 akun dari DB piutang ke ATB`, `3. Telaah ATB untuk saldo kredit / tidak biasa`]
+ },
+ {
+ key: `accuracy`,
+ name: `Akurasi (Accuracy)`,
+ salesObj: `Akurasi (Accuracy) — harga, kuantitas & perkalian faktur benar`,
+ cashObj: `Akurasi (Accuracy) — jumlah kas yang dikreditkan ke akun pelanggan tepat`,
+ epwNote: `Didukung uji transaksi akurasi faktur dan konfirmasi piutang positif (pelanggan memverifikasi nominal yang ditagihkan).`,
+ procs: [`2. Foot & cross-foot ATB`, `8. Uji akurasi saldo & kategori umur di ATB`, `10. Konfirmasi positif piutang usaha`, `11. Prosedur alternatif atas selisih`]
+ },
+ {
+ key: `classification`,
+ name: `Klasifikasi (Classification)`,
+ salesObj: `Klasifikasi (Classification) — akun penjualan & pelanggan tepat`,
+ cashObj: `Klasifikasi (Classification) — penerimaan kas dikreditkan ke akun yang tepat`,
+ epwNote: `Pengujian rincian berfokus memisahkan piutang usaha dagang dari wesel tagih, piutang afiliasi/direksi, serta piutang jangka panjang vs lancar.`,
+ procs: [`3. Telaah ATB untuk saldo besar & tidak biasa`, `5. Periksa wesel & piutang pihak berelasi di ATB`, `6. Tanya manajemen soal piutang jangka panjang/berelasi`]
+ },
+ {
+ key: `cutoff`,
+ name: `Pisah Batas (Cutoff)`,
+ salesObj: `Ketepatan waktu (Timing) — dicatat pada periode pengiriman`,
+ cashObj: `Ketepatan waktu (Timing) — kas dicatat pada tanggal diterima`,
+ epwNote: `Salah satu dari 3 fokus kontrol utama Bab 16. Pengujian pisah batas penjualan lebih krusial daripada kas untuk mencegah pengakuan pendapatan prematur akhir tahun.`,
+ procs: [`14. Uji 20 penjualan terakhir tahun ini & 20 awal tahun depan ke dokumen pengiriman`, `15. Telaah retur & potongan besar sebelum/sesudah tanggal neraca`]
+ },
+ {
+ key: `realizable`,
+ name: `Nilai Terealisasi (Realizable value)`,
+ salesObj: `Tidak dipetakan langsung oleh tujuan transaksi penjualan`,
+ cashObj: `Tidak dipetakan langsung oleh tujuan transaksi kas`,
+ epwNote: `Tidak dapat dipenuhi oleh konfirmasi piutang maupun uji transaksi penjualan/kas saja! Memerlukan evaluasi atas umur piutang, kondisi ekonomi, diskusi dengan manajer kredit, serta analisis rasio cadangan (6,1% pada Hillsburg).`,
+ procs: [`4. Hitung prosedur analitis (Cadangan/AR)`, `12. Diskusi manajer kredit & cek kas/arsip akun > 90 hari`, `13. Evaluasi kecukupan cadangan piutang tak tertagih`]
+ },
+ {
+ key: `rights`,
+ name: `Hak (Rights)`,
+ salesObj: `Tidak dipetakan langsung oleh tujuan transaksi penjualan`,
+ cashObj: `Tidak dipetakan langsung oleh tujuan transaksi kas`,
+ epwNote: `Konfirmasi tidak membuktikan apakah piutang telah dijaminkan (pledged) atau dijual (factored). Auditor menelaah notulen dewan direksi, perjanjian kredit bank, dan melakukan wawancara manajemen.`,
+ procs: [`7. Telaah notulen rapat dewan direksi & tanya manajemen terkait penjaminan atau anjak piutang`]
+ },
+ {
+ key: `presentation`,
+ name: `Penyajian & Pengungkapan (Presentation)`,
+ salesObj: `Penyajian (Presentation) — agregasi & pengungkapan transaksi penjualan`,
+ cashObj: `Penyajian (Presentation) — agregasi & pengungkapan penerimaan kas`,
+ epwNote: `Mencakup evaluasi kebijakan pengakuan pendapatan, pengungkapan piutang pihak berelasi, piutang dijaminkan, serta klasifikasi lancar/tidak lancar dalam catatan atas laporan keuangan.`,
+ procs: [`16. Trace piutang pihak berelasi dari ATB ke catatan kaki laporan keuangan`, `17. Baca & evaluasi relevansi serta keterpahaman pengungkapan catatan kaki piutang`]
+ }
+ ];
+
+ const MATRIX_ROWS = [
+ { group: `Penjualan (Sales)`, txObj: `Keterjadian (Occurrence)`, targets: [`existence`] },
+ { group: `Penjualan (Sales)`, txObj: `Kelengkapan (Completeness)`, targets: [`completeness`] },
+ { group: `Penjualan (Sales)`, txObj: `Akurasi (Accuracy)`, targets: [`accuracy`] },
+ { group: `Penjualan (Sales)`, txObj: `Posting & Pengikhtisaran`, targets: [`detail`] },
+ { group: `Penjualan (Sales)`, txObj: `Klasifikasi (Classification)`, targets: [`classification`] },
+ { group: `Penjualan (Sales)`, txObj: `Ketepatan Waktu (Timing)`, targets: [`cutoff`] },
+ { group: `Penjualan (Sales)`, txObj: `Penyajian (Presentation)`, targets: [`presentation`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Keterjadian (Occurrence)`, targets: [`completeness`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Kelengkapan (Completeness)`, targets: [`existence`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Akurasi (Accuracy)`, targets: [`accuracy`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Posting & Pengikhtisaran`, targets: [`detail`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Klasifikasi (Classification)`, targets: [`classification`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Ketepatan Waktu (Timing)`, targets: [`cutoff`] },
+ { group: `Penerimaan Kas (Cash Receipts)`, txObj: `Penyajian (Presentation)`, targets: [`presentation`] }
+ ];
+
+ /* Table 16-5: 17 Performance-Format Procedures for Hillsburg Hardware Co. */
+ const PROCEDURES_16_5 = [
+ { no: 1, cat: `atb`, obj: `Kecocokan Rincian`, text: `Memperoleh neraca saldo umur piutang usaha (aged trial balance) dan menelusuri total saldonya ke buku besar.` },
+ { no: 2, cat: `atb`, obj: `Kecocokan Rincian`, text: `Menggunakan perangkat lunak audit untuk menjumlahkan secara vertikal dan horizontal (foot & cross-foot) neraca saldo umur piutang.` },
+ { no: 3, cat: `sap`, obj: `Klasifikasi · Nilai Terealisasi`, text: `Menelaah neraca saldo umur piutang untuk mengidentifikasi piutang berukuran besar dan tidak biasa.` },
+ { no: 4, cat: `sap`, obj: `Akurasi · Nilai Terealisasi`, text: `Menghitung prosedur analitis pada kertas kerja berkelanjutan dan menindaklanjuti setiap perubahan signifikan dari tahun sebelumnya.` },
+ { no: 5, cat: `disclosure`, obj: `Klasifikasi`, text: `Menelaah daftar piutang pada neraca saldo umur piutang untuk menemukan wesel tagih dan piutang pihak berelasi.` },
+ { no: 6, cat: `disclosure`, obj: `Klasifikasi`, text: `Meminta keterangan manajemen mengenai ada atau tidaknya wesel tagih pihak berelasi atau piutang jangka panjang dalam neraca saldo.` },
+ { no: 7, cat: `disclosure`, obj: `Hak`, text: `Menelaah notulen rapat dewan direksi dan menanyakan manajemen apakah terdapat piutang yang dijaminkan (pledged) atau difaktorkan.` },
+ { no: 8, cat: `atb`, obj: `Kecocokan Rincian · Akurasi`, text: `Menelusuri 10 akun dari neraca saldo umur piutang ke basis data piutang usaha untuk menguji ketepatan umur dan saldonya.` },
+ { no: 9, cat: `atb`, obj: `Kelengkapan · Kecocokan Rincian`, text: `Menelusuri 5 akun dari basis data piutang usaha ke neraca saldo umur piutang.` },
+ { no: 10, cat: `confirm`, obj: `Keberadaan · Akurasi · Pisah Batas`, text: `Mengonfirmasi piutang usaha menggunakan konfirmasi positif: konfirmasi seluruh saldo di atas $100.000 dan pilih sampel statistik via perangkat lunak audit untuk sisanya.` },
+ { no: 11, cat: `confirm`, obj: `Keberadaan · Akurasi`, text: `Melaksanakan prosedur alternatif untuk seluruh konfirmasi yang tidak dikembalikan pada permintaan pertama maupun kedua.` },
+ { no: 12, cat: `allowance`, obj: `Nilai Terealisasi`, text: `Berdiskusi dengan manajer kredit tentang kemungkinan penagihan akun lama; memeriksa penerimaan kas pasca-neraca dan arsip kredit pada seluruh akun besar > 90 hari.` },
+ { no: 13, cat: `allowance`, obj: `Nilai Terealisasi`, text: `Mengevaluasi apakah cadangan piutang tak tertagih telah memadai setelah melaksanakan seluruh prosedur kolektibilitas piutang.` },
+ { no: 14, cat: `cutoff`, obj: `Pisah Batas`, text: `Memilih 20 transaksi penjualan terakhir dari jurnal penjualan tahun berjalan dan 20 pertama tahun berikutnya, lalu menelusuri ke dokumen pengiriman untuk cek tanggal pengiriman aktual.` },
+ { no: 15, cat: `cutoff`, obj: `Pisah Batas`, text: `Menelaah retur dan potongan penjualan bernilai besar sebelum dan sesudah tanggal neraca guna memastikan pencatatan pada periode yang tepat.` },
+ { no: 16, cat: `disclosure`, obj: `Penyajian & Pengungkapan`, text: `Menelusuri saldo piutang dari pihak berelasi pada neraca saldo umur piutang ke pengungkapan yang tepat di catatan atas laporan keuangan.` },
+ { no: 17, cat: `disclosure`, obj: `Penyajian & Pengungkapan`, text: `Membaca pengungkapan catatan kaki terkait piutang usaha serta mengevaluasi relevansi dan keterpahamannya.` }
+ ];
+
+ /* =========================================================================
+ STATE MANAGEMENT
+ ========================================================================= */
+ let activeFilter = `all`;
+ let selectedElement = { type: `node`, id: `N13` };
+ let currentScenarioKey = `normal`;
+ let traceStepIndex = -1;
+ let traceTimer = null;
+ let activeObjectiveKey = `realizable`;
+ let hillsburgChartInstance = null;
+
+ /* =========================================================================
+ ARCHITECTURE SVG RENDERING & INTERACTION
+ ========================================================================= */
+ function renderArchitectureSvg() {
+ const wireLayer = document.getElementById(`wire-layer`);
+ const nodeLayer = document.getElementById(`node-layer`);
+ if (!wireLayer || !nodeLayer) return;
+
+ wireLayer.innerHTML = WIRES.map(function (w) {
+ const meta = FLOW_META[w.flow];
+ const dashAttr = meta.dashed ? `stroke-dasharray="6 4"` : ``;
+ const labelW = Math.max(44, w.label.length * 5.8 + 10);
+ return `
+ <g class="arch-wire-group" data-wire="${w.id}" data-from="${w.from}" data-to="${w.to}" data-flow="${w.flow}" tabindex="0" role="button" aria-label="Aliran ${w.id}: ${w.label}" onclick="selectWire('${w.id}')" onkeydown="handleSvgKey(event, 'wire', '${w.id}')">
+ <path class="arch-wire-hit" d="${w.path}" />
+ <path id="path-${w.id}" class="arch-wire-path" d="${w.path}" stroke="${meta.color}" marker-end="${meta.marker}" ${dashAttr} />
+ <rect class="arch-wire-label-bg" x="${w.lx - labelW / 2}" y="${w.ly - 8}" width="${labelW}" height="14" />
+ <text class="arch-wire-label" x="${w.lx}" y="${w.ly + 2}">${w.label}</text>
+ </g>
+ `;
+ }).join(``);
+
+ nodeLayer.innerHTML = NODES.map(function (n) {
+ const km = KIND_META[n.kind];
+ const linesMarkup = n.lines.map(function (ln, idx) {
+ return `<text class="arch-node-line" x="12" y="${54 + idx * 16}">${ln}</text>`;
+ }).join(``);
+ return `
+ <g class="arch-node" data-node="${n.id}" data-phase="${n.phase}" data-kind="${n.kind}" transform="translate(${n.x}, ${n.y})" tabindex="0" role="button" aria-label="Komponen ${n.id}: ${n.title}" onclick="selectNode('${n.id}')" onkeydown="handleSvgKey(event, 'node', '${n.id}')">
+ <rect class="arch-node-box" x="0" y="0" width="${n.w}" height="${n.h}" fill="${km.bg}" stroke="${km.color}" />
+ <text class="arch-node-id" x="12" y="16" fill="${km.color}">${n.id}</text>
+ <text class="arch-node-title" x="34" y="16">${n.title}</text>
+ <text class="arch-node-sub" x="12" y="33">${n.sub}</text>
+ <line x1="12" y1="40" x2="${n.w - 12}" y2="40" stroke="var(--outline-variant)" stroke-width="1" />
+ ${linesMarkup}
+ </g>
+ `;
+ }).join(``);
+
+ applyVisualState();
+ }
+
+ function handleSvgKey(evt, type, id) {
+ if (evt.key === `Enter` || evt.key === ` `) {
+ evt.preventDefault();
+ if (type === `node`) selectNode(id);
+ else selectWire(id);
+ }
+ }
+
+ function setPhaseFilter(phase, btnEl) {
+ activeFilter = phase;
+ const buttons = document.querySelectorAll(`.filter-group .btn`);
+ buttons.forEach(function (b) { b.classList.remove(`is-active`); });
+ if (btnEl) btnEl.classList.add(`is-active`);
+ applyVisualState();
+ }
+
+ function selectNode(nodeId) {
+ selectedElement = { type: `node`, id: nodeId };
+ applyVisualState();
+ renderInspector();
+ }
+
+ function selectWire(wireId) {
+ selectedElement = { type: `wire`, id: wireId };
+ applyVisualState();
+ renderInspector();
+ }
+
+ function applyVisualState() {
+ const scenario = TRACE_SCENARIOS[currentScenarioKey];
+ const currentStep = (traceStepIndex >= 0 && scenario && scenario.steps[traceStepIndex]) ? scenario.steps[traceStepIndex] : null;
+ const tracedNodeIds = new Set();
+ const tracedWireIds = new Set();
+
+ if (traceStepIndex >= 0 && scenario) {
+ for (let i = 0; i <= traceStepIndex; i++) {
+ if (scenario.steps[i].node) tracedNodeIds.add(scenario.steps[i].node);
+ if (scenario.steps[i].wire) tracedWireIds.add(scenario.steps[i].wire);
+ }
+ }
+
+ document.querySelectorAll(`.arch-node`).forEach(function (el) {
+ const nid = el.getAttribute(`data-node`);
+ const nphase = el.getAttribute(`data-phase`);
+ el.classList.remove(`is-selected`, `is-traced`, `is-dimmed`);
+
+ if (selectedElement.type === `node` && selectedElement.id === nid) {
+ el.classList.add(`is-selected`);
+ }
+ if (currentStep && currentStep.node === nid) {
+ el.classList.add(`is-traced`);
+ }
+
+ if (activeFilter !== `all`) {
+ const match = (nphase === activeFilter) || (activeFilter === `phase3` && nphase === `hub`) || (nphase === `hub` && activeFilter !== `loop`);
+ if (!match) el.classList.add(`is-dimmed`);
+ } else if (traceStepIndex >= 0 && !tracedNodeIds.has(nid)) {
+ el.classList.add(`is-dimmed`);
+ }
+ });
+
+ document.querySelectorAll(`.arch-wire-group`).forEach(function (el) {
+ const wid = el.getAttribute(`data-wire`);
+ const wfrom = el.getAttribute(`data-from`);
+ const wto = el.getAttribute(`data-to`);
+ const wflow = el.getAttribute(`data-flow`);
+ el.classList.remove(`is-selected`, `is-traced`, `is-dimmed`);
+
+ if (selectedElement.type === `wire` && selectedElement.id === wid) {
+ el.classList.add(`is-selected`);
+ }
+ if (currentStep && currentStep.wire === wid) {
+ el.classList.add(`is-traced`);
+ }
+
+ if (activeFilter !== `all`) {
+ if (activeFilter === `loop`) {
+ if (wflow !== `loop`) el.classList.add(`is-dimmed`);
+ } else {
+ const fromNode = NODES.find(function (n) { return n.id === wfrom; });
+ const toNode = NODES.find(function (n) { return n.id === wto; });
+ const keep = (fromNode && fromNode.phase === activeFilter) || (toNode && toNode.phase === activeFilter);
+ if (!keep) el.classList.add(`is-dimmed`);
+ }
+ } else if (traceStepIndex >= 0 && !tracedWireIds.has(wid)) {
+ el.classList.add(`is-dimmed`);
+ }
+ });
+
+ const packet = document.getElementById(`trace-packet`);
+ if (packet) {
+ if (currentStep && currentStep.wire) {
+ const p = document.getElementById(`path-${currentStep.wire}`);
+ if (p && typeof p.getTotalLength === `function`) {
+ const len = p.getTotalLength();
+ const pt = p.getPointAtLength(len * 0.55);
+ packet.setAttribute(`cx`, pt.x);
+ packet.setAttribute(`cy`, pt.y);
+ packet.setAttribute(`opacity`, `1`);
+ }
+ } else {
+ packet.setAttribute(`opacity`, `0`);
+ }
+ }
+ }
+
+ function renderInspector() {
+ const container = document.getElementById(`inspector-content`);
+ if (!container) return;
+
+ if (selectedElement.type === `node`) {
+ const node = NODES.find(function (n) { return n.id === selectedElement.id; });
+ if (!node) return;
+ const km = KIND_META[node.kind];
+ const inbound = WIRES.filter(function (w) { return w.to === node.id; });
+ const outbound = WIRES.filter(function (w) { return w.from === node.id; });
+
+ const objChips = node.objectives.map(function (o) {
+ return `<span class="status-chip is-cyan">${o}</span>`;
+ }).join(``);
+
+ const connChips = inbound.map(function (w) {
+ return `<button type="button" class="chip-btn" onclick="selectWire('${w.id}')">← ${w.from} (${w.label})</button>`;
+ }).concat(outbound.map(function (w) {
+ return `<button type="button" class="chip-btn" onclick="selectWire('${w.id}')">${w.to} (${w.label}) →</button>`;
+ })).join(``);
+
+ container.innerHTML = `
+ <div class="kind-badge" style="background: ${km.bg}; color: ${km.color}; border: 1px solid ${km.color};">
+ <span>${node.id}</span> · <span>${km.label}</span>
+ </div>
+ <h3 class="inspector-title">${node.title}</h3>
+ <div class="mono-num" style="font-size: 0.76rem; color: var(--on-surface-variant);">${node.ref}</div>
+ <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface); line-height: 1.5;">${node.desc}</p>
+ <div>
+ <div class="data-label" style="margin-bottom: 4px;">Tujuan Audit Terkait</div>
+ <div class="inspector-chips">${objChips}</div>
+ </div>
+ <div>
+ <div class="data-label" style="margin-bottom: 4px;">Koneksi Kabel Aliran</div>
+ <div class="inspector-chips">${connChips}</div>
+ </div>
+ `;
+ } else {
+ const wire = WIRES.find(function (w) { return w.id === selectedElement.id; });
+ if (!wire) return;
+ const fm = FLOW_META[wire.flow];
+ container.innerHTML = `
+ <div class="kind-badge" style="background: var(--surface-container); color: ${fm.color}; border: 1px solid ${fm.color};">
+ <span>${wire.id}</span> · <span>${fm.label}</span>
+ </div>
+ <h3 class="inspector-title">${wire.from} → ${wire.to}: ${wire.label}</h3>
+ <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface); line-height: 1.5;">${wire.desc}</p>
+ <div class="inspector-chips">
+ <button type="button" class="chip-btn" onclick="selectNode('${wire.from}')">Buka Sumber: ${wire.from}</button>
+ <button type="button" class="chip-btn" onclick="selectNode('${wire.to}')">Buka Tujuan: ${wire.to}</button>
+ </div>
+ `;
+ }
+ }
+
+ /* =========================================================================
+ LIVE TRACE PLAYER
+ ========================================================================= */
+ function selectScenario(key) {
+ currentScenarioKey = key;
+ resetTrace();
+ }
+
+ function stopTraceTimer() {
+ if (traceTimer) {
+ clearInterval(traceTimer);
+ traceTimer = null;
+ }
+ const btn = document.getElementById(`btn-play-trace`);
+ if (btn) btn.textContent = `Jalankan Jejak`;
+ }
+
+ function toggleTracePlay() {
+ const btn = document.getElementById(`btn-play-trace`);
+ if (traceTimer) {
+ stopTraceTimer();
+ return;
+ }
+ const scenario = TRACE_SCENARIOS[currentScenarioKey];
+ if (!scenario) return;
+ if (traceStepIndex >= scenario.steps.length - 1) {
+ traceStepIndex = -1;
+ }
+ if (btn) btn.textContent = `Jeda Jejak`;
+ stepTrace();
+ traceTimer = setInterval(function () {
+ if (traceStepIndex >= scenario.steps.length - 1) {
+ stopTraceTimer();
+ } else {
+ stepTrace();
+ }
+ }, 1450);
+ }
+
+ function stepTrace() {
+ const scenario = TRACE_SCENARIOS[currentScenarioKey];
+ if (!scenario) return;
+ if (traceStepIndex < scenario.steps.length - 1) {
+ traceStepIndex += 1;
+ const step = scenario.steps[traceStepIndex];
+ if (step.node) {
+ selectedElement = { type: `node`, id: step.node };
+ }
+ applyVisualState();
+ renderInspector();
+ renderTraceLog();
+ } else {
+ stopTraceTimer();
+ }
+ }
+
+ function resetTrace() {
+ stopTraceTimer();
+ traceStepIndex = -1;
+ applyVisualState();
+ renderTraceLog();
+ }
+
+ function jumpToTraceStep(idx) {
+ stopTraceTimer();
+ const scenario = TRACE_SCENARIOS[currentScenarioKey];
+ if (!scenario || !scenario.steps[idx]) return;
+ traceStepIndex = idx;
+ selectedElement = { type: `node`, id: scenario.steps[idx].node };
+ applyVisualState();
+ renderInspector();
+ renderTraceLog();
+ }
+
+ function renderTraceLog() {
+ const list = document.getElementById(`trace-log-list`);
+ const counter = document.getElementById(`trace-step-counter`);
+ const scenario = TRACE_SCENARIOS[currentScenarioKey];
+ if (!list || !counter || !scenario) return;
+
+ const total = scenario.steps.length;
+ const curDisp = traceStepIndex < 0 ? 0 : traceStepIndex + 1;
+ counter.textContent = `Langkah ${curDisp}/${total}`;
+
+ if (traceStepIndex < 0) {
+ list.innerHTML = scenario.steps.map(function (st, idx) {
+ const loopCls = st.loop ? ` is-loop` : ``;
+ return `
+ <div class="log-entry${loopCls}" onclick="jumpToTraceStep(${idx})">
+ <div class="log-meta">
+ <span>LANGKAH 0${idx + 1} · ${st.node}${st.wire ? ` (${st.wire})` : ``}</span>
+ <span>Klik untuk pratinjau</span>
+ </div>
+ <div class="log-msg">${st.text}</div>
+ </div>
+ `;
+ }).join(``);
+ return;
+ }
+
+ const visibleSteps = scenario.steps.slice(0, traceStepIndex + 1);
+ list.innerHTML = visibleSteps.map(function (st, idx) {
+ const isCur = idx === traceStepIndex ? ` is-current` : ``;
+ const loopCls = st.loop ? ` is-loop` : ``;
+ return `
+ <div class="log-entry${isCur}${loopCls}" onclick="jumpToTraceStep(${idx})">
+ <div class="log-meta">
+ <span>LANGKAH 0${idx + 1} · ${st.node}${st.wire ? ` via ${st.wire}` : ``}</span>
+ <span>${st.loop ? `LOOP / ESKALASI` : `TERVERIFIKASI`}</span>
+ </div>
+ <div class="log-msg">${st.text}</div>
+ </div>
+ `;
+ }).join(``);
+ list.scrollTop = list.scrollHeight;
+ }
+
+ function toggleSvgZoom() {
+ const svg = document.getElementById(`arch-svg`);
+ const btn = document.getElementById(`btn-zoom-svg`);
+ if (!svg || !btn) return;
+ const zoomed = svg.classList.toggle(`is-zoomed`);
+ btn.textContent = zoomed ? `Sesuaikan Lebar` : `Perbesar Kanvas`;
+ }
+
+ /* =========================================================================
+ SECTION 2: FIGURE 16-2 MATRIX & OBJECTIVE EXPLORER
+ ========================================================================= */
+ function renderObjectiveMatrix() {
+ const pillsEl = document.getElementById(`obj-selector`);
+ const bodyEl = document.getElementById(`fig16-2-body`);
+ const detailEl = document.getElementById(`obj-detail-card`);
+ if (!pillsEl || !bodyEl || !detailEl) return;
+
+ pillsEl.innerHTML = BALANCE_OBJECTIVES.map(function (obj) {
+ const active = obj.key === activeObjectiveKey ? ` is-active` : ``;
+ return `<button type="button" class="btn${active}" onclick="selectObjective('${obj.key}')">${obj.name.split(` (`)[0]}</button>`;
+ }).join(``);
+
+ const headerCols = document.querySelectorAll(`#fig16-2-table thead th[data-obj]`);
+ headerCols.forEach(function (th) {
+ th.classList.toggle(`is-col-active`, th.getAttribute(`data-obj`) === activeObjectiveKey);
+ });
+
+ bodyEl.innerHTML = MATRIX_ROWS.map(function (row) {
+ const isRowMatch = row.targets.includes(activeObjectiveKey);
+ const cells = BALANCE_OBJECTIVES.map(function (obj) {
+ const hasX = row.targets.includes(obj.key);
+ const isCol = obj.key === activeObjectiveKey;
+ const cls = `matrix-cell-btn${hasX ? ` has-x` : ``}${hasX && isCol ? ` is-col-active` : ``}`;
+ return `<td><button type="button" class="${cls}" onclick="selectObjective('${obj.key}')" aria-label="${row.group} ${row.txObj} ke ${obj.name}">${hasX ? `X` : `·`}</button></td>`;
+ }).join(``);
+ return `
+ <tr class="${isRowMatch ? `is-highlighted` : ``}">
+ <td><span class="data-label" style="display:block; font-size:0.65rem;">${row.group}</span><strong>${row.txObj}</strong></td>
+ ${cells}
+ </tr>
+ `;
+ }).join(``);
+
+ const cur = BALANCE_OBJECTIVES.find(function (o) { return o.key === activeObjectiveKey; });
+ if (!cur) return;
+ const procList = cur.procs.map(function (p) { return `<li>${p}</li>`; }).join(``);
+ detailEl.innerHTML = `
+ <span class="data-label">Fokus Tujuan Audit Saldo</span>
+ <h3 class="inspector-title" style="margin-top: 4px;">${cur.name}</h3>
+ <div style="margin-top: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); font-size: 0.875rem;">
+ <div><strong style="color: var(--primary);">Penjualan:</strong> ${cur.salesObj}</div>
+ <div><strong style="color: var(--tertiary);">Penerimaan Kas:</strong> ${cur.cashObj}</div>
+ </div>
+ <p style="margin: var(--space-sm) 0; font-size: 0.875rem; color: var(--on-surface-variant);">${cur.epwNote}</p>
+ <div class="data-label" style="margin-top: var(--space-sm);">Prosedur Terkait (Tabel 16-5)</div>
+ <ul class="inspector-list" style="margin-top: 4px;">${procList}</ul>
+ `;
+ }
+
+ function selectObjective(key) {
+ activeObjectiveKey = key;
+ renderObjectiveMatrix();
+ }
+
+ /* =========================================================================
+ SECTION 3: HILLSBURG HARDWARE CO. ANALYTICAL PROCEDURES CHART (TABLE 16-3)
+ ========================================================================= */
+ function getThemeToken(name) {
+ return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+ }
+
+ function updateHillsburgChart(mode) {
+ const canvas = document.getElementById(`hillsburg-chart`);
+ if (!canvas || typeof Chart === `undefined`) return;
+
+ const c1 = getThemeToken(`--data-1`);
+ const c2 = getThemeToken(`--data-2`);
+ const c3 = getThemeToken(`--data-3`);
+ const c4 = getThemeToken(`--data-4`);
+ const textCol = getThemeToken(`--on-surface-variant`);
+ const gridCol = getThemeToken(`--outline-variant`);
+
+ let datasets = [];
+ let ySuffix = `%`;
+
+ if (mode === `risk`) {
+ datasets = [
+ {
+ label: `Cadangan / Piutang Usaha (%)`,
+ data: [6.4, 7.5, 6.1],
+ borderColor: c3,
+ backgroundColor: c3,
+ borderWidth: 2.5,
+ tension: 0.2
+ },
+ {
+ label: `Piutang Neto / Aset Lancar (%)`,
+ data: [32.3, 32.5, 37.2],
+ borderColor: c1,
+ backgroundColor: c1,
+ borderWidth: 2.5,
+ tension: 0.2
+ },
+ {
+ label: `Beban Piutang Tak Tertagih / Penj. Neto (%)`,
+ data: [2.6, 2.6, 2.3],
+ borderColor: c2,
+ backgroundColor: c2,
+ borderWidth: 2,
+ tension: 0.2
+ }
+ ];
+ } else if (mode === `margin`) {
+ datasets = [
+ {
+ label: `Margin Kotor / Penjualan Neto (%)`,
+ data: [27.68, 27.70, 27.85],
+ borderColor: c2,
+ backgroundColor: c2,
+ borderWidth: 2.5,
+ tension: 0.2
+ },
+ {
+ label: `Retur & Potongan / Penjualan Bruto (%)`,
+ data: [0.9, 0.9, 0.9],
+ borderColor: c4,
+ backgroundColor: c4,
+ borderWidth: 2,
+ tension: 0.2
+ }
+ ];
+ } else {
+ ySuffix = ` hr`;
+ datasets = [
+ {
+ label: `Jumlah Hari Piutang Beredar (Hari)`,
+ data: [49.32, 47.96, 48.09],
+ borderColor: c1,
+ backgroundColor: c1,
+ borderWidth: 2.5,
+ tension: 0.2
+ }
+ ];
+ }
+
+ if (hillsburgChartInstance) {
+ hillsburgChartInstance.destroy();
+ }
+
+ hillsburgChartInstance = new Chart(canvas, {
+ type: `line`,
+ data: {
+ labels: [`31-12-2021`, `31-12-2022`, `31-12-2023`],
+ datasets: datasets
+ },
+ options: {
+ responsive: true,
+ maintainAspectRatio: false,
+ plugins: {
+ legend: {
+ position: `bottom`,
+ labels: { color: textCol, boxWidth: 12, font: { family: `Geist Mono`, size: 11 } }
+ },
+ tooltip: {
+ callbacks: {
+ label: function (ctx) {
+ return `${ctx.dataset.label}: ${ctx.parsed.y}${ySuffix}`;
+ }
+ }
+ }
+ },
+ scales: {
+ x: {
+ ticks: { color: textCol, font: { family: `Geist Mono`, size: 11 } },
+ grid: { color: gridCol }
+ },
+ y: {
+ ticks: {
+ color: textCol,
+ font: { family: `Geist Mono`, size: 11 },
+ callback: function (val) { return `${val}${ySuffix}`; }
+ },
+ grid: { color: gridCol }
+ }
+ }
+ }
+ });
+ }
+
+ /* =========================================================================
+ SECTION 4: TABLE 16-5 PROCEDURES & CONFIRMATION SIMULATOR
+ ========================================================================= */
+ function filterProcedures() {
+ const searchEl = document.getElementById(`proc-search`);
+ const catEl = document.getElementById(`proc-cat`);
+ const bodyEl = document.getElementById(`proc-table-body`);
+ if (!searchEl || !catEl || !bodyEl) return;
+
+ const q = searchEl.value.trim().toLowerCase();
+ const cat = catEl.value;
+
+ const filtered = PROCEDURES_16_5.filter(function (p) {
+ const matchCat = cat === `all` || p.cat === cat;
+ const matchText = !q || p.text.toLowerCase().includes(q) || p.obj.toLowerCase().includes(q) || String(p.no) === q;
+ return matchCat && matchText;
+ });
+
+ if (filtered.length === 0) {
+ bodyEl.innerHTML = `<tr><td colspan="3" style="color: var(--on-surface-variant); padding: var(--space-md);">Tidak ada prosedur yang cocok dengan pencarian Anda. Coba hapus kata kunci atau pilih "Semua Kategori".</td></tr>`;
+ return;
+ }
+
+ bodyEl.innerHTML = filtered.map(function (p) {
+ return `
+ <tr>
+ <td class="mono-num" style="color: var(--primary); font-weight: 600;">${p.no}</td>
+ <td>${p.text}</td>
+ <td><span class="status-chip is-cyan">${p.obj}</span></td>
+ </tr>
+ `;
+ }).join(``);
+ }
+
+ function updateConfirmationSim() {
+ const balEl = document.getElementById(`sim-balance`);
+ const ctrlEl = document.getElementById(`sim-control`);
+ const respEl = document.getElementById(`sim-response`);
+ const outEl = document.getElementById(`sim-output`);
+ if (!balEl || !ctrlEl || !respEl || !outEl) return;
+
+ const bal = balEl.value;
+ const ctrl = ctrlEl.value;
+ const resp = respEl.value;
+
+ let formTitle = ``;
+ let formDetail = ``;
+ let actionTitle = ``;
+ let actionDetail = ``;
+ let boxClass = `decision-box`;
+
+ if (bal === `large` || ctrl === `weak`) {
+ formTitle = `Gunakan Konfirmasi Positif (Positive Confirmation)`;
+ formDetail = bal === `large`
+ ? `Saldo individual besar/material (seperti > $100.000 pada Hillsburg Hardware) wajib memakai konfirmasi positif karena keandalan bukti konfirmasi negatif tidak memadai.`
+ : `Pengendalian internal dinilai lemah (CR tinggi), sehingga konfirmasi negatif tidak diperkenankan menurut standar auditing.`;
+ } else {
+ formTitle = `Konfirmasi Negatif Dapat Dipertimbangkan`;
+ formDetail = `Ketiga syarat terpenuhi: kontrol internal efektif, terdiri dari banyak saldo kecil seragam, dan penerima diperkirakan memperhatikan surat konfirmasi.`;
+ }
+
+ if (resp === `agreed`) {
+ boxClass += ` is-ok`;
+ actionTitle = `Tindak Lanjut: Saldo Terverifikasi untuk Keberadaan, Akurasi & Pisah Batas`;
+ actionDetail = `Konfirmasi positif yang kembali tanpa pengecualian membuktikan akurasi dan keberadaan saldo. Catatan penting: konfirmasi TIDAK membuktikan kolektibilitas (nilai terealisasi) atau kelengkapan — tetap lakukan prosedur 12–13 untuk cadangan piutang tak tertagih.`;
+ } else if (resp === `no_reply`) {
+ boxClass += ` is-alert`;
+ actionTitle = `Tindak Lanjut Wajib: Kirim Permintaan ke-2 → Jalankan Prosedur Alternatif`;
+ actionDetail = `Auditor dilarang mengabaikan non-respons. Setelah permintaan kedua tidak dijawab, lakukan prosedur alternatif: (1) periksa bukti penerimaan kas setelah tanggal neraca (remittance advice & pencocokan faktur), dan (2) periksa duplikat faktur penjualan serta dokumen pengiriman (bill of lading).`;
+ } else if (resp === `diff_timing`) {
+ boxClass += ` is-warn`;
+ actionTitle = `Tindak Lanjut: Verifikasi Selisih Waktu (Bukan Salah Saji)`;
+ actionDetail = `Kas dalam perjalanan atau barang dalam perjalanan bukan salah saji sepanjang pisah batas tepat. Verifikasi dengan menelusuri setoran bank awal periode berikutnya atau memeriksa tanggal pengiriman pada bill of lading serta syarat FOB.`;
+ } else {
+ boxClass += ` is-alert`;
+ actionTitle = `Tindak Lanjut: Investigasi Salah Saji & Proyeksikan ke Populasi`;
+ actionDetail = `Sengketa barang rusak, salah tagih, atau retur belum dicatat merupakan indikasi salah saji atau kelemahan kontrol. Analisis penyebabnya, proyeksikan total salah saji populasi (Bab 17), dan evaluasi dampaknya terhadap cadangan risiko sampling serta materialitas kinerja.`;
+ }
+
+ outEl.className = boxClass;
+ outEl.innerHTML = `
+ <div>
+ <span class="data-label">Keputusan Bentuk Konfirmasi</span>
+ <h4 style="margin: 4px 0 0 0; font-family: var(--font-headline); font-size: 1rem;">${formTitle}</h4>
+ <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--on-surface-variant);">${formDetail}</p>
+ </div>
+ <div style="border-top: var(--hairline); padding-top: var(--space-sm);">
+ <span class="data-label">Prosedur Evaluasi &amp; Tindak Lanjut</span>
+ <h4 style="margin: 4px 0 0 0; font-family: var(--font-headline); font-size: 1rem;">${actionTitle}</h4>
+ <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--on-surface-variant);">${actionDetail}</p>
+ </div>
+ `;
+ }
+
+ /* =========================================================================
+ INITIALIZATION
+ ========================================================================= */
+ function initDashboard() {
+ renderArchitectureSvg();
+ renderInspector();
+ renderTraceLog();
+ renderObjectiveMatrix();
+ updateHillsburgChart(`risk`);
+ filterProcedures();
+ updateConfirmationSim();
+ }
+
+ if (document.readyState === `loading`) {
+ document.addEventListener(`DOMContentLoaded`, initDashboard);
+ } else {
+ initDashboard();
+ }
+ </script>
+</body>
+</html>
